@@ -340,11 +340,11 @@
 /* Le moteur de câble tressé de Bemyia (groupe A ; générique, pour toutes les sections qui le voudront).
 
    Il dessine un câble sur un <canvas> en posant, le long d'une courbe (un chemin SVG « d » : droites, courbes de Bézier…),
-   de fines tranches de la VRAIE texture du câble photographié (/img/a-cable-tresse.webp, préparée par images/groupe_a.py :
+   de fines tranches de la VRAIE texture du câble photographié (/img/a-cable-tresse.webp?v=89000c1d, préparée par images/groupe_a.py :
    un tronçon droit de SALVE-9/detoures/05, coupé sur un raccord exact de sa tresse), chacune tournée selon la tangente :
    la tresse suit la courbe, comme un vrai câble. Dessous, une ombre portée basse et douce (jamais une lueur).
    Aux deux bouts : « net », « fondu » (le câble s'efface sur quelques pixels) ou « fiche » (la vraie fiche USB-C de
-   SALVE-9/detoures/06, /img/a-fiche.webp, dans l'axe du câble). Le canvas est dessiné à devicePixelRatio (net sur Retina).
+   SALVE-9/detoures/06, /img/a-fiche.webp?v=72d95410, dans l'axe du câble). Le canvas est dessiné à devicePixelRatio (net sur Retina).
 
    Utilisation :
      BemyiaCable.pret.then(() => {
@@ -370,8 +370,8 @@
   // ---- les images : la texture (le câble couché à l'horizontale, qui se répète sans couture) et la fiche
   // La fiche (243 × 103) : câble à gauche (effacé), corps, embout à droite. Mesuré par images/groupe_a.py :
   // le câble y fait 51 px de haut, centré à 51,5 ; on l'accroche au bout du câble dessiné à x = 46 ; le corps finit à x = 205.
-  C.FICHE = { src: '/img/a-fiche.webp', cable: 51, centre: 51.5, attache: 46, corps: 205 };
-  C.TEXTURE = '/img/a-cable-tresse.webp';
+  C.FICHE = { src: '/img/a-fiche.webp?v=72d95410', cable: 51, centre: 51.5, attache: 46, corps: 205 };
+  C.TEXTURE = '/img/a-cable-tresse.webp?v=89000c1d';
   const cache = {};
   C.charger = src => cache[src] || (cache[src] = new Promise((ok, ko) => { const i = new Image(); i.decoding = 'sync'; i.onload = () => ok(i); i.onerror = ko; i.src = src; }));
   let TEX = null, FIC = null;
