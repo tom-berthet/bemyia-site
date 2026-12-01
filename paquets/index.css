@@ -498,9 +498,8 @@ main:has(.prose) .section { padding-bottom: var(--bloc); }
 .fixe-c .pd *, .fixe-c .pd *::before, .fixe-c .pd *::after { transition: none !important; }
 .pd-titre .vert { white-space: nowrap; }   
 .pdc .pd-copy { margin-top: 56px; }
-.pdc .pd-scene { margin-top: 40px; }
-.pdc .pd-scene::before { height: 34%; background: linear-gradient(#fff, rgba(255, 255, 255, .85) 35%, rgba(255, 255, 255, 0)); }
-@media (max-width: 700px) { .pdc .pd-copy { margin-top: 44px; } .pdc .pd-scene { margin-top: 40px; } }
+.pdc .pd-scene { margin-top: calc(48px - var(--pd-ciel)); }
+@media (max-width: 700px) { .pdc .pd-copy { margin-top: 44px; } .pdc .pd-scene { margin-top: calc(32px - var(--pd-ciel)); } }
 .pdc .pd-actions { margin-top: 28px; }
 .pdc .pd-actions .cta-question { text-decoration-color: rgba(0, 0, 0, .3); }
 .pdc .pd-actions .cta-question:hover { text-decoration-color: currentColor; }
@@ -641,6 +640,7 @@ img.a2-trait { object-fit: contain; transform: scale(1.14); }
   .a2-champ { height: calc(5 * var(--p) - var(--g) + 56px); }
   .a2-grille { top: calc(28px - var(--p)); }
 }
+@media (max-width: 700px) { .a2-repere { margin-bottom: 16px; } }
 .a3 { --gens-l: clamp(600px, 46vw, 660px); --a3-recouvre: calc(var(--gens-l) * .1); position: relative; background: #fff; overflow: hidden; padding-top: var(--bloc); padding-bottom: clamp(64px, 7.5vw, 112px); }
 .a3-tete { position: relative; z-index: 5; text-align: center; }
 .a3-tete .sur { margin-bottom: 0; }
@@ -936,7 +936,11 @@ img.a2-trait { object-fit: contain; transform: scale(1.14); }
   .s6v2-tete { text-align: left; }
   .s6v2-chapo { margin-inline: 0; text-wrap: pretty; }
   .s6v2-rangee { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 10px; margin-top: 36px; }
-  .s6v2-portrait { grid-row: auto; width: 200px; margin-bottom: 8px; }
+  .s6v2-portrait { grid-row: auto; width: auto; aspect-ratio: auto; height: 136px; margin-bottom: 4px; display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; border-radius: 20px; }
+  .s6v2-portrait img { width: 124px; height: 136px; object-position: 50% 16%; }
+  .s6v2-portrait::after { inset: 0 auto 0 0; width: 124px; background: linear-gradient(90deg, rgba(12, 12, 12, 0) 62%, #0c0c0c); }
+  .s6v2-nom { position: static; padding: 0 16px 0 14px; gap: 4px; }
+  .s6v2-nom b { font-size: 18px; } .s6v2-nom span { font-size: 13.5px; text-wrap: balance; }
   .s6v2-carte { padding: 16px 18px; gap: 16px; border-radius: 20px; }
   .s6v2-fait b { font-size: 17px; }
   .s6v2-pied { text-align: left; margin-top: 28px; }
@@ -1034,14 +1038,18 @@ img.a2-trait { object-fit: contain; transform: scale(1.14); }
   .s7v4-feuille { --fh: 230px; }
 }
 @media (max-width: 700px) {
-  .s7v4-rang { --decal: 30px; margin-top: 28px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--marge); scrollbar-width: none; }
-  .s7v4-rang::-webkit-scrollbar { display: none; }
-  .s7v4-cartes { --g: 34px; width: max-content; margin: 0; padding: 28px var(--marge) 24px; grid-template-columns: repeat(4, 218px); }
-  .s7v4-item { scroll-snap-align: start; }
-  .s7v4-feuille { --fh: 190px; }
-  .s7v4-feuille.g { left: calc(var(--marge) * -1); }
-  .s7v4-feuille.d { right: calc(var(--marge) * -1); }
-  .s7v4-pied { margin-top: 28px; }
+  .s7v4-rang { --decal: 0px; margin-top: 32px; }
+  .s7v4-cartes { width: calc(100% - 2 * var(--marge)); margin: 0 auto; padding: 4px 0 8px; grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
+  .s7v4-item:nth-child(2n) { margin-top: 0; margin-left: 28px; }
+  .s7v4-item:nth-child(2n + 1) { margin-right: 28px; }
+  .s7v4-carte, .s7v4-item { --p: 10px; }
+  .s7v4-carte { display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 14px; padding: 10px 16px 10px 10px; border-radius: 22px; }
+  .s7v4-image { grid-column: 1; grid-row: 1 / 5; width: 104px; aspect-ratio: 1; }
+  .s7v4-nom { grid-column: 2; grid-row: 2; margin: 0; font-size: 17px; }
+  .s7v4-ligne { grid-column: 2; grid-row: 3; min-height: 0; margin: 3px 0 0; font-size: 14px; }
+  .s7v4-num { top: 10px; left: 12px; }
+  .s7v4-feuille { display: none; }
+  .s7v4-pied { margin-top: 32px; }
 }
 .s8 { position: relative; background: #fff; padding-block: calc(var(--bloc) * .65);    }
 .s8-grille { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 96px; align-items: start; }

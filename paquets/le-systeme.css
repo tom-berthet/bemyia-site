@@ -421,9 +421,8 @@ main:has(.prose) .section { padding-bottom: var(--bloc); }
 .fixe-c .pd *, .fixe-c .pd *::before, .fixe-c .pd *::after { transition: none !important; }
 .pd-titre .vert { white-space: nowrap; }   
 .pdc .pd-copy { margin-top: 56px; }
-.pdc .pd-scene { margin-top: 40px; }
-.pdc .pd-scene::before { height: 34%; background: linear-gradient(#fff, rgba(255, 255, 255, .85) 35%, rgba(255, 255, 255, 0)); }
-@media (max-width: 700px) { .pdc .pd-copy { margin-top: 44px; } .pdc .pd-scene { margin-top: 40px; } }
+.pdc .pd-scene { margin-top: calc(48px - var(--pd-ciel)); }
+@media (max-width: 700px) { .pdc .pd-copy { margin-top: 44px; } .pdc .pd-scene { margin-top: calc(32px - var(--pd-ciel)); } }
 .pdc .pd-actions { margin-top: 28px; }
 .pdc .pd-actions .cta-question { text-decoration-color: rgba(0, 0, 0, .3); }
 .pdc .pd-actions .cta-question:hover { text-decoration-color: currentColor; }

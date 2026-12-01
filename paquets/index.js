@@ -1714,7 +1714,7 @@
   const items = [...sec.querySelectorAll('.s7v4-item')];
   if (!C || !rang || !toile || items.length !== 4) return;
   const LARG = 13;
-  let geo = null, k = C.calme ? 1 : 0, vu = C.calme, prete = false, plein = false;
+  let geo = null, k = C.calme ? 1 : 0, vu = C.calme, prete = false, plein = false, vertical = false;
 
   function mesurer() {
     const defile = getComputedStyle(rang).overflowX !== 'visible';
@@ -1724,12 +1724,15 @@
       const a = li.querySelector('.s7v4-carte'), im = li.querySelector('.s7v4-image');
       return { x: li.offsetLeft + a.offsetLeft + a.offsetWidth / 2, y: li.offsetTop + a.offsetTop + im.offsetTop + im.offsetHeight / 2 };
     });
-    const S = { x: -24, y: P[0].y }, E = { x: W + 24, y: P[3].y };
+    // au téléphone (1/12), les étapes sont l'une sous l'autre : le câble descend, tangentes verticales, de l'image de l'une à la suivante
+    vertical = P[1].y - P[0].y > Math.abs(P[1].x - P[0].x);
+    const S = vertical ? { x: P[0].x, y: -24 } : { x: -24, y: P[0].y }, E = vertical ? { x: P[3].x, y: H + 24 } : { x: W + 24, y: P[3].y };
     const pts = [S, ...P, E], f = v => v.toFixed(1);
     let d = `M ${f(S.x)} ${f(S.y)}`;
     for (let i = 1; i < pts.length; i++) {
-      const A = pts[i - 1], B = pts[i], dx = (B.x - A.x) * .5;
-      d += ` C ${f(A.x + dx)} ${f(A.y)}, ${f(B.x - dx)} ${f(B.y)}, ${f(B.x)} ${f(B.y)}`;
+      const A = pts[i - 1], B = pts[i];
+      if (vertical) { const dy = (B.y - A.y) * .5; d += ` C ${f(A.x)} ${f(A.y + dy)}, ${f(B.x)} ${f(B.y - dy)}, ${f(B.x)} ${f(B.y)}`; }
+      else { const dx = (B.x - A.x) * .5; d += ` C ${f(A.x + dx)} ${f(A.y)}, ${f(B.x - dx)} ${f(B.y)}, ${f(B.x)} ${f(B.y)}`; }
     }
     geo = { d, H };
     plein = false;
@@ -1743,7 +1746,8 @@
   // la part tracée : tout ce qui est en deçà de la droite perpendiculaire au câble au point atteint (le câble va toujours vers la droite)
   function decouper() {
     if (k >= 1) { toile.style.clipPath = ''; return; }
-    if (k <= 0 || !geo) { toile.style.clipPath = 'inset(0 100% 0 0)'; return; }
+    if (k <= 0 || !geo) { toile.style.clipPath = vertical ? 'inset(0 0 100% 0)' : 'inset(0 100% 0 0)'; return; }
+    if (vertical) { toile.style.clipPath = `inset(0 0 ${((1 - k) * 100).toFixed(1)}% 0)`; return; }   // il se découvre de haut en bas
     const { pts } = C.echantillonner(geo.d, 1), n = pts.length - 1, p = pts[Math.max(0, Math.min(n, Math.round(k * n)))];
     const t = Math.tan(Math.max(-1.4, Math.min(1.4, p.a))), x = y => (p.x - (y - p.y) * t).toFixed(1);
     toile.style.clipPath = `polygon(-9999px 0, ${x(0)}px 0, ${x(geo.H)}px ${geo.H}px, -9999px ${geo.H}px)`;
