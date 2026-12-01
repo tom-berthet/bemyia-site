@@ -1,0 +1,740 @@
+/* Le site 2 de Bemyia, version 6 : la barre et l'apparition des sections. Le reste vit dans le script de chaque section (js/<nom>.js). */
+(() => {
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // ---- la barre : une seule pastille dès qu'on défile ; le menu sur téléphone
+  const barre = $('[data-barre]');
+  if (barre) {
+    // le verre se teinte quand la barre passe sur une section noire. Rien n'est mesuré au défilement (30/11) : une ligne d'un pixel, à la
+    // hauteur du milieu de la barre, est surveillée par un IntersectionObserver (le navigateur dit quand une section noire la couvre) ;
+    // au défilement, on ne lit que scrollY (aucune mise en page) et on n'écrit qu'un changement.
+    // (le bloc d'appel noir du bas de page compte aussi : la barre ne passe plus en verre clair, gris sur noir, au-dessus de lui)
+    const noires = $$('.noire, [data-fond="noir"], [data-cta-boite]');
+    const dessous = new Set();
+    let io = null, attente = 0, hautVu = -1;
+    const surveiller = () => {
+      const r = barre.getBoundingClientRect(), milieu = Math.round(r.top + r.height / 2);
+      if (milieu === hautVu && io) return; hautVu = milieu;
+      if (io) io.disconnect(); dessous.clear();
+      if (!noires.length || !('IntersectionObserver' in window)) return;
+      io = new IntersectionObserver(es => {
+        es.forEach(x => { if (x.isIntersecting) dessous.add(x.target); else dessous.delete(x.target); });
+        barre.classList.toggle('sur-noir', dessous.size > 0);
+      }, { rootMargin: `${-milieu}px 0px ${-(Math.max(1, innerHeight - milieu - 1))}px 0px` });
+      noires.forEach(n => io.observe(n));
+    };
+    const maj = () => { attente = 0; barre.classList.toggle('defile', scrollY > 24); };          // tout se rapproche dans une seule pastille
+    const bientot = () => { if (!attente) attente = requestAnimationFrame(maj); };
+    addEventListener('scroll', bientot, { passive: true });
+    let tr = 0; addEventListener('resize', () => { clearTimeout(tr); tr = setTimeout(() => { hautVu = -1; surveiller(); }, 100); bientot(); });
+    surveiller(); maj();
+    const menu = $('.b-menu', barre);
+    const liens = $('.b-liens', barre);
+    if (liens && !liens.id) liens.id = 'b-liens';
+    if (liens) menu.setAttribute('aria-controls', liens.id);
+    const fermerMenu = rendre => {
+      if (!barre.classList.contains('ouvert')) return;
+      barre.classList.toggle('ouvert', false); menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Ouvrir le menu');
+      if (rendre) menu.focus();
+    };
+    let auClavier = false;
+    menu.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') auClavier = true; });
+    menu.addEventListener('click', ev => {
+      const o = barre.classList.toggle('ouvert'); menu.setAttribute('aria-expanded', o); menu.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu');
+      const clavier = ev.detail === 0 || auClavier; auClavier = false;
+      if (o && clavier && liens) {                                     // ouvert au clavier : le focus va au premier lien (et encore un peu après, s'il paraissait)
+        const l = liens.querySelector('a');
+        if (l) { l.focus(); [60, 300].forEach(t => setTimeout(() => { if (barre.classList.contains('ouvert') && !liens.contains(document.activeElement)) l.focus(); }, t)); }
+      }
+    });
+    $$('.b-liens a', barre).forEach(a => a.addEventListener('click', () => fermerMenu(false)));
+    // le menu du téléphone : Échap le ferme et rend le focus au bouton ; un clic ailleurs le ferme
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && barre.classList.contains('ouvert')) fermerMenu(true); });
+    document.addEventListener('click', ev => { if (barre.classList.contains('ouvert') && !barre.contains(ev.target)) fermerMenu(false); });
+  }
+
+  // ---- l'apparition : une section se montre quand elle entre dans l'écran
+  const sections = $$('.anime');
+  if (calme || !('IntersectionObserver' in window)) sections.forEach(s => s.classList.add('vu'));
+  else {
+    // bien avant l'écran (60 % d'un écran plus bas, 30/11 : à la molette rapide, la méthode restait vide une seconde) ; une section qui arrive
+    // déjà à l'écran (un saut, une ancre) paraît vite, sans les retards en cascade : jamais un vide qui attend
+    const io = new IntersectionObserver(es => es.forEach(x => {
+      if (!x.isIntersecting) return;
+      if (x.boundingClientRect.top < innerHeight * .9) x.target.classList.add('vu-vite');
+      x.target.classList.add('vu'); io.unobserve(x.target);
+    }), { threshold: 0, rootMargin: '0px 0px 60% 0px' });
+    sections.forEach(s => io.observe(s));
+  }
+})();
+
+/* --- « Une question ? » (groupe C) : le chatbot. Il répond avec sa base (sections/assistant_base.py) et les questions de la page ; la réponse
+       s'écrit après trois points d'attente (note 161) ; quand il ne sait pas, il le dit, propose le rendez-vous et l'adresse de contact. Il s'ouvre par son bouton, par le champ « Votre question » de la section 8 (événement « bemyia:chat »),
+       et par les liens « Une question ? ».
+       Une vraie IA (data-ia, réglée par CHAT_IA_URL dans sections/assistant.py) : la question et les derniers échanges partent en POST JSON
+       vers cette adresse, et rien d'autre (ni cookie, ni adresse de la page) ; la réponse s'affiche ; sans réponse en 8 secondes ou en cas
+       d'erreur, le chatbot répond avec la page. Vide (aujourd'hui) : rien ne part nulle part.
+       Ce fichier tient aussi la profondeur du paysage du pied de page. */
+(() => {
+  const fixe = /[?&]fixe\b/.test(location.search);                                        // ?fixe : tout en place, pour les captures
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches || fixe;
+  if (fixe) document.documentElement.classList.add('fixe-c');
+  const tel = () => innerWidth <= 700;
+  const ch = document.querySelector('[data-chat]');
+  if (ch) {
+    const bt = ch.querySelector('.ch-bt'), pan = ch.querySelector('.ch-p'), fil = ch.querySelector('.ch-fil'), form = ch.querySelector('.ch-champ'), champ = form.querySelector('input');
+    const voile = ch.querySelector('[data-chat-voile]');
+    const donnees = JSON.parse(document.getElementById('ch-faq')?.textContent || '[]');
+    const faq = Array.isArray(donnees) ? donnees : (donnees.faq || []);
+    const phraseRdv = (!Array.isArray(donnees) && donnees.rdv) || 'Un rendez-vous, en visio ou par téléphone : vous nous parlez de votre entreprise, nous vous présentons le système';
+    const base = (!Array.isArray(donnees) && donnees.base) || [];
+    const MAIL = (!Array.isArray(donnees) && donnees.mail) || '';
+    // l'essai d'une vraie IA sur le Mac de Tom (refonte/essai-ia/) : seulement sur l'adresse locale, avec « ?ia » dans l'adresse
+    const IA_LOCALE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]ia\b/.test(location.search) ? location.origin + '/api/assistant' : '';
+    const IA = IA_LOCALE || (/^https:\/\//.test(ch.dataset.ia || '') ? ch.dataset.ia : '');
+    const ATTENTE_IA = IA_LOCALE ? 20000 : 8000;                                           // l'essai local laisse plus de temps au modèle
+    const echanges = [];                                                                   // les derniers échanges (pour l'IA seulement : six au plus)
+    const rdv = /rendez-vous(\.html)?$/.test(location.pathname) ? '#rendez-vous' : '/rendez-vous';   // point 35 : toujours la page des rendez-vous (sur elle, ses créneaux)
+    let commence = false, ouvert = false, t1, attend = false;
+
+    const bas = () => { fil.scrollTop = fil.scrollHeight; };
+    const annonce = ch.querySelector('.ch-annonce');                                        // les lecteurs d'écran entendent la réponse une fois, entière
+    const propre = t => t.replace(/rendez-vous/g, 'rendez‑vous').replace(/ ([:;?!»])/g, ' $1');   // « rendez-vous » ne se coupe pas
+    const dire = (texte, qui, rappel) => {
+      const m = document.createElement('div'); m.className = 'ch-m' + (qui === 'moi' ? ' moi' : '');
+      if (rappel) { const r = document.createElement('b'); r.className = 'ch-rappel'; r.textContent = rappel; m.appendChild(r); }   // la question à laquelle la réponse répond
+      m.appendChild(document.createTextNode(propre(texte))); fil.appendChild(m); bas();
+      if (qui !== 'moi' && annonce) annonce.textContent = (rappel ? rappel + ' ' : '') + texte;
+      echanges.push({ role: qui === 'moi' ? 'visiteur' : 'bemyia', texte }); if (echanges.length > 6) echanges.shift();
+      return m;
+    };
+    // « … » pendant que la réponse se prépare (trois points, rien qui brille)
+    const ecrit = () => { const m = document.createElement('div'); m.className = 'ch-m ch-ecrit'; m.setAttribute('aria-hidden', 'true'); m.innerHTML = '<i></i><i></i><i></i>'; fil.appendChild(m); bas(); return m; };
+    const sansChoix = () => fil.querySelectorAll('.ch-choix').forEach(c => c.remove());
+    const choix = liste => {
+      const c = document.createElement('div'); c.className = 'ch-choix';
+      liste.forEach(([t, action, cls]) => {
+        const b = document.createElement(typeof action === 'string' ? 'a' : 'button'); b.textContent = t; if (cls) b.className = cls;
+        if (typeof action === 'string') { b.href = action; if (!action.startsWith('mailto:')) b.addEventListener('click', () => fermer()); }
+        else { b.type = 'button'; b.addEventListener('click', () => { c.remove(); action(); }); }
+        c.appendChild(b);
+      });
+      fil.appendChild(c); bas();
+    };
+
+    // ---- la réponse qui s'écrit (note 161 : « que ça mouline un petit peu comme si c'était en train de réfléchir […] et qu'ensuite, ça
+    //      s'écrive comme un texte […] qui s'écrit en même temps ») : les trois points, puis le texte par petits groupes de lettres, en
+    //      2,4 secondes au plus. Un clic sur la réponse l'achève ; une nouvelle question aussi. Mouvement réduit, ?fixe : tout d'un coup.
+    let enCours = null;                                                                      // la réponse en train de s'écrire : sa fonction pour l'achever
+    const achever = () => { if (enCours) enCours(); };
+    function ecrire(texte, { rappel = null, lien = null, attente = true, apres = null } = {}) {
+      achever();
+      const finir = m => {
+        if (lien) { m.appendChild(document.createTextNode(' ')); const a = document.createElement('a'); a.href = lien.href; a.textContent = lien.texte; a.className = 'ch-lien'; m.appendChild(a); }
+        if (apres) apres(); bas();
+      };
+      if (calme) { const m = dire(texte, null, rappel); finir(m); return; }
+      attend = true; form.classList.add('ch-attend');
+      const points = attente ? ecrit() : null;
+      let t = 0, fini = false, m = null, txt = null, n = 0;
+      const plein = propre(texte);
+      const pas = Math.max(2, Math.ceil(plein.length / 150));                                // ~150 images de 16 ms au plus : 2,4 s
+      const terminer = () => {
+        if (fini) return; fini = true; clearTimeout(t); enCours = null;
+        if (points) points.remove();
+        if (!m) m = dire(texte, null, rappel); else { txt.data = plein; m.classList.remove('ch-ecrit-en-cours'); }
+        attend = false; form.classList.remove('ch-attend'); finir(m);
+      };
+      enCours = terminer;
+      const tic = () => {
+        n = Math.min(plein.length, n + pas); txt.data = plein.slice(0, n); bas();
+        if (n >= plein.length) terminer(); else t = setTimeout(tic, 16);
+      };
+      t = setTimeout(() => {
+        if (fini) return;
+        if (points) points.remove();
+        m = document.createElement('div'); m.className = 'ch-m ch-ecrit-en-cours';
+        if (rappel) { const r = document.createElement('b'); r.className = 'ch-rappel'; r.textContent = rappel; m.appendChild(r); }
+        txt = document.createTextNode(''); m.appendChild(txt); fil.appendChild(m);
+        m.addEventListener('click', terminer);
+        if (annonce) annonce.textContent = (rappel ? rappel + ' ' : '') + texte;
+        echanges.push({ role: 'bemyia', texte }); if (echanges.length > 6) echanges.shift();
+        tic();
+      }, attente ? 650 + Math.round(Math.random() * 350) : 0);
+    }
+
+    const suggestions = () => choix(faq.map(x => [x.q, () => { sansChoix(); dire(x.q, 'moi'); ecrire(x.r, { apres: suite }); }]));
+    const suite = () => choix([['Une autre question', suggestions], ['Prendre rendez-vous', rdv, 'ch-rdv']]);
+
+    // ---- trouver la réponse : la base (sections/assistant_base.py) et les six questions de la page. Chaque entrée a ses mots, « ! » devant
+    //      un mot le rend fort (trois points), « a+b » demande les deux mots ; au-dessus de trois points, la meilleure entrée répond.
+    const VIDES = new Set(('je tu il elle on nous vous ils elles me te se mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs le la les un une des du de '
+      + 'au aux et ou en a y ce cet cette ces qui que qu est c d l j n s m t pour par avec sans sur sous chez dans ne pas plus tres bien aussi mais donc alors '
+      + 'etre avoir ai as avez avons ont sont suis es fait faire faites peux peut pouvez veux voudrais voulez svp stp merci bonjour').split(' '));
+    const racine = m => (m.length > 4 && m.endsWith('ez') ? m.slice(0, -2) + 'er' : m.length > 3 && /[sx]$/.test(m) ? m.slice(0, -1) : m);   // « formez » → « former », « tâches » → « tache »
+    const mots = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, ' ').split(/[^a-z0-9]+/).filter(Boolean).map(m => (/^\d+$/.test(m) ? 'nombre' : racine(m)));   // un nombre devient « nombre »
+    const cles = txt => txt.split(/\s+/).filter(Boolean).map(k => {
+      const fort = k.startsWith('!'); const parts = (fort ? k.slice(1) : k).split('+').map(p => racine(p));
+      return { parts, poids: fort || parts.length > 1 ? 3 : 1 };
+    });
+    const ENTREES = [...faq.map(x => ({ q: x.q, r: x.r, k: cles(x.m || '') })), ...base.map(x => ({ q: x.q, r: x.r, k: cles(x.m || '') }))];
+    function trouver(q) {
+      const tous = new Set(mots(q)), utiles = new Set([...tous].filter(m => !VIDES.has(m)));
+      let mieux = null, meilleur = 0;
+      ENTREES.forEach(x => {
+        let s = 0; const vus = new Set();
+        x.k.forEach(({ parts, poids }) => { const cle = parts.join('+'); if (!vus.has(cle) && parts.every(p => tous.has(p))) { vus.add(cle); s += poids; } });
+        mots(x.q).forEach(m => { if (utiles.has(m) && m.length > 3) s += 0.5; });          // un mot de la question elle-même : un demi-point
+        if (s > meilleur) { meilleur = s; mieux = x; }
+      });
+      return meilleur >= 3 ? { x: mieux, score: meilleur } : null;
+    }
+    // quelques intentions simples : le rendez-vous, la politesse
+    const INTENTIONS = {
+      rdv: 'rendez rdv appel appeler rappeler reserver reservation creneau disponibilite dispo contact contacter joindre telephone visio demo parler humain quelqu',
+      mail: 'mail email adresse ecrire',
+      salut: 'bonjour salut hello coucou bonsoir',
+      merci: 'merci thank parfait super genial top',
+    };
+    const intention = q => { const m = new Set(mots(q)); return Object.keys(INTENTIONS).filter(k => INTENTIONS[k].split(' ').some(x => m.has(racine(x)))); };
+    // ce que le chatbot répond, sans IA : { type, texte, rappel } (aussi pour le test : ?test, window.bemyiaChatTest)
+    function analyser(q) {
+      const t = trouver(q), k = intention(q), n = q.trim().split(/\s+/).length;
+      if (k.includes('rdv') && (!t || t.score < 6)) return { type: 'rdv', texte: phraseRdv };
+      if (k.includes('mail') && MAIL && (!t || t.score < 6)) return { type: 'mail', texte: 'Vous pouvez nous écrire à tout moment :' };
+      if (t) return { type: 'base', texte: t.x.r, rappel: t.x.q };
+      if (k.includes('salut') && n <= 4) return { type: 'salut', texte: 'Bonjour. Quelle est votre question ?' };
+      if (k.includes('merci') && n <= 5) return { type: 'merci', texte: 'Avec plaisir' };
+      return { type: 'inconnu', texte: MAIL ? "Je n'ai pas de réponse préparée à cette question. Le plus simple : en parler au rendez-vous, ou nous écrire :" : "Je n'ai pas de réponse préparée à cette question. Le plus simple : en parler au rendez-vous, où nous répondons de vive voix" };
+    }
+    if (/[?&]test\b/.test(location.search)) window.bemyiaChatTest = q => analyser(q);
+    const lienMail = MAIL ? { href: 'mailto:' + MAIL, texte: MAIL } : null;
+    // avec une IA branchée : la question et les derniers échanges partent, la réponse s'écrit ; sinon, ou en cas de souci, la base répond
+    function repondre(q) {
+      if (!IA || !window.fetch) { repondreLocal(q); return; }
+      achever(); attend = true; form.classList.add('ch-attend');
+      const point = ecrit(), historique = echanges.slice(0, -1);                           // la question vient d'être dite : elle part à part
+      const ac = 'AbortController' in window ? new AbortController() : null;
+      const delai = setTimeout(() => ac && ac.abort(), ATTENTE_IA);
+      const fin = () => { clearTimeout(delai); point.remove(); attend = false; form.classList.remove('ch-attend'); };
+      Promise.race([
+        fetch(IA, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+          signal: ac ? ac.signal : undefined, body: JSON.stringify({ question: q.slice(0, 500), historique }) })
+          .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+        new Promise((_, non) => setTimeout(() => non(new Error('trop long')), ATTENTE_IA)),
+      ]).then(j => {
+        const texte = j && typeof j.reponse === 'string' ? j.reponse.trim().slice(0, 1200) : '';
+        if (!texte) throw new Error('vide');
+        fin();
+        ecrire(texte, { attente: false, apres: j.rendez_vous ? () => choix([['Prendre rendez-vous', rdv, 'ch-rdv'], ['Une autre question', suggestions]]) : suite });
+      }).catch(() => { fin(); repondreLocal(q); });
+    }
+    function repondreLocal(q) {
+      const r = analyser(q);
+      const versRdv = () => choix([['Prendre rendez-vous', rdv, 'ch-rdv'], ['Une autre question', suggestions]]);
+      if (r.type === 'base') ecrire(r.texte, { apres: suite });                              // sans rappeler la question reconnue : le visiteur vient de taper la sienne
+      else if (r.type === 'rdv') ecrire(r.texte, { apres: versRdv });
+      else if (r.type === 'mail') ecrire(r.texte, { lien: lienMail, apres: versRdv });
+      else if (r.type === 'salut') ecrire(r.texte, { apres: suggestions });
+      else if (r.type === 'merci') ecrire(r.texte, { apres: suite });
+      else ecrire(r.texte, { lien: lienMail, apres: versRdv });                               // il ne sait pas : il le dit, propose le rendez-vous et l'adresse
+    }
+    function ouvrir(focus) {
+      clearTimeout(t1);
+      if (!ouvert) {
+        ouvert = true; pan.hidden = false; if (voile) voile.hidden = false;
+        void pan.offsetWidth; ch.classList.add('ch-ouvert', 'ch-montre'); bt.setAttribute('aria-expanded', 'true'); bt.setAttribute('aria-label', 'Fermer');
+        if (!commence) { commence = true; dire('Bonjour. Quelle est votre question ?'); suggestions(); }
+      }
+      if (focus) setTimeout(() => champ.focus({ preventScroll: true }), 60);           // seulement au clavier, ou quand le visiteur tapait déjà
+    }
+    function fermer() {
+      if (!ouvert) return;
+      ouvert = false; ch.classList.remove('ch-ouvert'); bt.setAttribute('aria-expanded', 'false'); bt.removeAttribute('aria-label'); ch.style.removeProperty('--ch-tire');
+      t1 = setTimeout(() => { pan.hidden = true; if (voile) voile.hidden = true; }, calme ? 0 : 240);
+    }
+    bt.addEventListener('click', ev => (ouvert ? fermer() : ouvrir(ev.detail === 0)));     // ev.detail = 0 : activé au clavier
+    ch.querySelector('.ch-x').addEventListener('click', () => { fermer(); bt.focus({ preventScroll: true }); });
+    if (voile) voile.addEventListener('click', fermer);
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ouvert) { fermer(); bt.focus({ preventScroll: true }); } });
+    // le focus reste dans le chatbot ouvert (30/11, l'accessibilité) : Tab et Maj+Tab tournent entre ses éléments et son bouton
+    document.addEventListener('keydown', ev => {
+      if (ev.key !== 'Tab' || !ouvert) return;
+      const liste = [...pan.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(el => el.getClientRects().length).concat(bt);
+      const i = liste.indexOf(document.activeElement);
+      if (i === -1) { ev.preventDefault(); liste[0].focus(); return; }
+      if (ev.shiftKey && i === 0) { ev.preventDefault(); liste[liste.length - 1].focus(); }
+      else if (!ev.shiftKey && i === liste.length - 1) { ev.preventDefault(); liste[0].focus(); }
+    });
+    form.addEventListener('submit', ev => { ev.preventDefault(); const q = champ.value.trim(); if (!q) return; achever(); if (attend) return; champ.value = ''; sansChoix(); dire(q, 'moi'); repondre(q); });
+    document.querySelectorAll('[data-chat-ouvrir], [data-question]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); ouvrir(ev.detail === 0); }));
+    // le champ de la section 8 : le texte déjà tapé passe dans le chatbot
+    document.addEventListener('bemyia:chat', ev => {
+      const { texte = '', envoyer = false } = ev.detail || {};
+      ouvrir(true);
+      if (envoyer && texte.trim()) { sansChoix(); dire(texte.trim(), 'moi'); repondre(texte.trim()); }
+      else if (texte) champ.value += texte;
+    });
+    // l'anneau de focus des champs : seulement quand on navigue au clavier (classe posée sur la page, lue par css/s8.css et css/assistant.css)
+    addEventListener('keydown', ev => { if (ev.key === 'Tab') document.documentElement.classList.add('c-clavier'); });
+    addEventListener('pointerdown', () => document.documentElement.classList.remove('c-clavier'));
+
+    // le tiroir du téléphone se tire vers le bas pour se fermer
+    let y0 = null;
+    pan.querySelectorAll('.ch-poignee, .ch-tete').forEach(z => {
+      z.addEventListener('pointerdown', ev => { if (!tel() || ev.target.closest('.ch-x')) return; y0 = ev.clientY; ch.classList.add('ch-tire'); z.setPointerCapture(ev.pointerId); });
+      z.addEventListener('pointermove', ev => { if (y0 === null) return; ch.style.setProperty('--ch-tire', Math.max(0, ev.clientY - y0) + 'px'); });
+      const fin = ev => { if (y0 === null) return; const d = ev.clientY - y0; y0 = null; ch.classList.remove('ch-tire'); if (d > 90) fermer(); else ch.style.removeProperty('--ch-tire'); };
+      z.addEventListener('pointerup', fin); z.addEventListener('pointercancel', fin);
+    });
+
+    // le bouton paraît après le haut de page (passé 60 % de sa hauteur) ; sur téléphone, il se cache quand le pied de page entre à l'écran
+    const haut = document.querySelector('[data-haut]') || document.querySelector('main > section');
+    const pied = document.querySelector('[data-pd]');
+    let img = 0, avant = scrollY, repos = 0, seuil = 200;
+    // rien n'est mesuré au défilement (30/11) : le seuil (60 % du haut de page) est mesuré à l'ouverture et quand la page change de taille ;
+    // l'arrivée du pied de page est dite par un IntersectionObserver
+    const mesurer = () => { seuil = haut ? haut.getBoundingClientRect().top + scrollY + haut.offsetHeight * 0.6 : 200; };
+    mesurer();
+    if ('ResizeObserver' in window) new ResizeObserver(() => { mesurer(); regarder(); }).observe(document.documentElement);
+    if (pied && 'IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(x => ch.classList.toggle('ch-pied', x.isIntersecting)), { rootMargin: '0px 0px -40px 0px' }).observe(pied);
+    const regarder = () => {
+      img = 0;
+      ch.classList.toggle('ch-montre', scrollY > seuil || ouvert);
+      // au téléphone, il s'efface pendant qu'on descend (il ne recouvre pas ce qu'on lit) et revient quand on remonte ou qu'on s'arrête
+      const dy = scrollY - avant; avant = scrollY;
+      if (tel() && !ouvert && dy > 4) { ch.classList.add('ch-cache'); clearTimeout(repos); repos = setTimeout(() => ch.classList.remove('ch-cache'), 1000); }
+      else if (dy < -4) ch.classList.remove('ch-cache');
+    };
+    addEventListener('scroll', () => { if (!img) img = requestAnimationFrame(regarder); }, { passive: true });
+    addEventListener('resize', () => { mesurer(); regarder(); }); regarder();
+    if (fixe && /[?&]chat\b/.test(location.search)) { ouvrir(); sansChoix(); dire('Mes données vont où ?', 'moi'); repondre('Mes données vont où ?'); dire('Vous travaillez avec quelles banques ?', 'moi'); repondre('Vous travaillez avec quelles banques ?'); }   // ?fixe&chat : le chatbot ouvert, pour les captures
+  }
+
+  // ---- le pied de page : la vallée monte à 0,7 fois la vitesse de la page, le mot à 0,85, la mousse à 1 (au repos tout en bas de la page)
+  const pd = document.querySelector('[data-pd]');
+  if (pd) {
+    const scene = pd.querySelector('[data-pd-scene]');
+    if (scene && !calme) {
+      // la place du paysage dans la page est mesurée à l'ouverture et quand la page change de taille (30/11) ; au défilement, on ne lit que
+      // scrollY et on n'écrit que si la valeur change : aucune mise en page forcée
+      let img = 0, haut0 = 0, h0 = 0, dPrec = null;
+      const mesurerPd = () => { let y = 0, el = scene; while (el) { y += el.offsetTop; el = el.offsetParent; } haut0 = y; h0 = scene.offsetHeight; };   // sans les transformations (l'apparition)
+      const prof = () => {
+        img = 0; const top = haut0 - scrollY;
+        if (top > innerHeight) return;
+        const d = Math.max(0, Math.min(133, top + h0 - innerHeight));          // ce qu'il reste à défiler avant que le paysage soit entier
+        if (d === dPrec) return; dPrec = d;
+        scene.style.setProperty('--pd-df', (-0.3 * d).toFixed(1) + 'px');
+        scene.style.setProperty('--pd-dm', (-0.15 * d).toFixed(1) + 'px');
+      };
+      const remesurer = () => { mesurerPd(); dPrec = null; prof(); };
+      addEventListener('scroll', () => { if (!img) img = requestAnimationFrame(prof); }, { passive: true }); addEventListener('resize', remesurer);
+      if ('ResizeObserver' in window) new ResizeObserver(remesurer).observe(document.documentElement);
+      remesurer();
+    }
+  }
+})();
+
+/* Le moteur de câble tressé de Bemyia (groupe A ; générique, pour toutes les sections qui le voudront).
+
+   Il dessine un câble sur un <canvas> en posant, le long d'une courbe (un chemin SVG « d » : droites, courbes de Bézier…),
+   de fines tranches de la VRAIE texture du câble photographié (/img/a-cable-tresse.webp, préparée par images/groupe_a.py :
+   un tronçon droit de SALVE-9/detoures/05, coupé sur un raccord exact de sa tresse), chacune tournée selon la tangente :
+   la tresse suit la courbe, comme un vrai câble. Dessous, une ombre portée basse et douce (jamais une lueur).
+   Aux deux bouts : « net », « fondu » (le câble s'efface sur quelques pixels) ou « fiche » (la vraie fiche USB-C de
+   SALVE-9/detoures/06, /img/a-fiche.webp, dans l'axe du câble). Le canvas est dessiné à devicePixelRatio (net sur Retina).
+
+   Utilisation :
+     BemyiaCable.pret.then(() => {
+       const scene = BemyiaCable.preparer(canvas);            // le canvas prend la taille de sa boîte × devicePixelRatio, et se vide
+       BemyiaCable.tracer(scene, 'M 10 0 C 10 200, 300 100, 300 400', {
+         largeur: 12,                                         // un nombre, ou une fonction (point, t) => px (t de 0 à 1 le long du câble)
+         debut: 'fondu', fin: 'fiche',                        // 'net' | 'fondu' | 'fiche'
+         fondu: 30,                                           // la longueur des fondus, en px
+         jusqua: 1,                                           // la part du câble dessinée (0 à 1) : pour le faire « se tracer »
+         ombre: { y: 6, flou: 9, opacite: .16, si: p => 0..1 },  // ou false ; si : l'ombre point par point (facultatif)
+         opacite: 1,                                          // ou une fonction (point, t) => 0..1
+       });
+     });
+     BemyiaCable.longueurFiche(12)  → la longueur de la fiche (corps et embout) au-delà du bout du câble, en px
+     BemyiaCable.echantillonner(d, pas) → { pts, L } : les points d'un chemin, calculés une fois (à passer en o.points)
+     BemyiaCable.animer(ms, delai, k => …)                   → appelle k de 0 à 1 à chaque image ; tout de suite 1 si les animations sont réduites
+*/
+(() => {
+  const C = window.BemyiaCable = window.BemyiaCable || {};
+  const NS = 'http://www.w3.org/2000/svg';
+  C.calme = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]fixe\b/.test(location.search);
+
+  // ---- les images : la texture (le câble couché à l'horizontale, qui se répète sans couture) et la fiche
+  // La fiche (243 × 103) : câble à gauche (effacé), corps, embout à droite. Mesuré par images/groupe_a.py :
+  // le câble y fait 51 px de haut, centré à 51,5 ; on l'accroche au bout du câble dessiné à x = 46 ; le corps finit à x = 205.
+  C.FICHE = { src: '/img/a-fiche.webp', cable: 51, centre: 51.5, attache: 46, corps: 205 };
+  C.TEXTURE = '/img/a-cable-tresse.webp';
+  const cache = {};
+  C.charger = src => cache[src] || (cache[src] = new Promise((ok, ko) => { const i = new Image(); i.decoding = 'sync'; i.onload = () => ok(i); i.onerror = ko; i.src = src; }));
+  let TEX = null, FIC = null;
+  C.ok = false;                                                    // vrai dès que la texture et la fiche sont là : on peut tracer tout de suite, sans attendre
+  C.pret = Promise.all([C.charger(C.TEXTURE), C.charger(C.FICHE.src)]).then(([t, f]) => { TEX = t; FIC = f; C.ok = true; });
+  C.longueurFiche = w => (C.FICHE.corps - C.FICHE.attache) * w / C.FICHE.cable;
+
+  // ---- la mesure d'un chemin SVG : un point tous les `pas` px, avec sa direction.
+  // Le chemin est lu et aplati EN SCRIPT (droites, courbes de Bézier cubiques et quadratiques, en absolu ou en relatif ; un arc passe par
+  // l'ancienne mesure du navigateur) : plus aucun appel à getPointAtLength, qui coûtait l'essentiel de chaque tracé (220 ms pour le fil
+  // de l'accueil sur un portable, mesuré le 30/11). Les mêmes points à un centième de pixel près. Un chemin déjà mesuré est gardé
+  // (les 40 derniers) : un câble qui « se trace » (jusqua de 0 à 1) ne mesure plus sa courbe à chaque image.
+  const NOMBRE = /[MmLlHhVvCcSsQqTtZzAa]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g;
+  function aplatir(d) {
+    const t = d.match(NOMBRE) || [], X = [], Y = [];
+    let i = 0, cmd = '', x = 0, y = 0, x0 = 0, y0 = 0, cx = 0, cy = 0, qx = 0, qy = 0, prec = '';
+    const num = () => +t[i++];
+    const pousser = (a, b) => { X.push(a); Y.push(b); };
+    const cubique = (x1, y1, x2, y2, x3, y3) => {
+      const lc = Math.hypot(x1 - x, y1 - y) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(x3 - x2, y3 - y2);
+      const n = Math.max(8, Math.ceil(lc / .35));
+      for (let k = 1; k <= n; k++) { const s = k / n, u = 1 - s, a = u * u * u, b = 3 * u * u * s, c = 3 * u * s * s, e = s * s * s;
+        pousser(a * x + b * x1 + c * x2 + e * x3, a * y + b * y1 + c * y2 + e * y3); }
+    };
+    const quad = (x1, y1, x2, y2) => {
+      const lc = Math.hypot(x1 - x, y1 - y) + Math.hypot(x2 - x1, y2 - y1), n = Math.max(8, Math.ceil(lc / .35));
+      for (let k = 1; k <= n; k++) { const s = k / n, u = 1 - s; pousser(u * u * x + 2 * u * s * x1 + s * s * x2, u * u * y + 2 * u * s * y1 + s * s * y2); }
+    };
+    while (i < t.length) {
+      if (/[a-zA-Z]/.test(t[i])) cmd = t[i++];
+      const r = cmd === cmd.toLowerCase(), C = cmd.toUpperCase(), ox = r ? x : 0, oy = r ? y : 0;
+      if (C === 'Z') { pousser(x0, y0); x = x0; y = y0; prec = 'Z'; continue; }
+      if (C === 'A') return null;                                   // un arc : on laisse le navigateur le mesurer
+      if (C === 'M') { x = ox + num(); y = oy + num(); x0 = x; y0 = y; pousser(x, y); cmd = r ? 'l' : 'L'; prec = 'M'; continue; }
+      if (C === 'L') { x = ox + num(); y = oy + num(); pousser(x, y); }
+      else if (C === 'H') { x = ox + num(); pousser(x, y); }
+      else if (C === 'V') { y = (r ? y : 0) + num(); pousser(x, y); }
+      else if (C === 'C') { const x1 = ox + num(), y1 = oy + num(), x2 = ox + num(), y2 = oy + num(), x3 = ox + num(), y3 = oy + num(); cubique(x1, y1, x2, y2, x3, y3); cx = x2; cy = y2; x = x3; y = y3; }
+      else if (C === 'S') { const x1 = 'CS'.includes(prec) ? 2 * x - cx : x, y1 = 'CS'.includes(prec) ? 2 * y - cy : y, x2 = ox + num(), y2 = oy + num(), x3 = ox + num(), y3 = oy + num(); cubique(x1, y1, x2, y2, x3, y3); cx = x2; cy = y2; x = x3; y = y3; }
+      else if (C === 'Q') { const x1 = ox + num(), y1 = oy + num(), x2 = ox + num(), y2 = oy + num(); quad(x1, y1, x2, y2); qx = x1; qy = y1; x = x2; y = y2; }
+      else if (C === 'T') { const x1 = 'QT'.includes(prec) ? 2 * x - qx : x, y1 = 'QT'.includes(prec) ? 2 * y - qy : y, x2 = ox + num(), y2 = oy + num(); quad(x1, y1, x2, y2); qx = x1; qy = y1; x = x2; y = y2; }
+      else return null;                                             // une commande inconnue : le navigateur s'en charge
+      if (Number.isNaN(x) || Number.isNaN(y)) return null;
+      prec = C;
+    }
+    return X.length > 1 ? { X, Y } : null;
+  }
+  // les points à pas réguliers le long de la ligne aplatie (comme getPointAtLength), puis la direction de chacun
+  function repartir(X, Y, pas) {
+    const m = X.length, S = new Float64Array(m);
+    for (let k = 1; k < m; k++) S[k] = S[k - 1] + Math.hypot(X[k] - X[k - 1], Y[k] - Y[k - 1]);
+    const L = S[m - 1], n = Math.max(2, Math.ceil(L / pas)), pts = [];
+    for (let i = 0, j = 0; i <= n; i++) {
+      const s = L * i / n; while (j < m - 2 && S[j + 1] < s) j++;
+      const dl = S[j + 1] - S[j], f = dl > 0 ? Math.max(0, Math.min(1, (s - S[j]) / dl)) : 0;
+      pts.push({ x: X[j] + (X[j + 1] - X[j]) * f, y: Y[j] + (Y[j + 1] - Y[j]) * f, s });
+    }
+    return { pts, L, n };
+  }
+  let svg = null;
+  function parLeNavigateur(d, pas) {
+    if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none'; document.body.appendChild(svg); }
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); svg.appendChild(p);
+    const L = p.getTotalLength(), n = Math.max(2, Math.ceil(L / pas)), pts = [];
+    for (let i = 0; i <= n; i++) { const s = L * i / n, q = p.getPointAtLength(s); pts.push({ x: q.x, y: q.y, s }); }
+    p.remove(); return { pts, L, n };
+  }
+  const memoire = new Map();
+  function echantillonner(d, pas) {
+    const cle = pas + '|' + d, deja = memoire.get(cle);
+    if (deja) { memoire.delete(cle); memoire.set(cle, deja); return deja; }
+    const a = aplatir(d), r = a ? repartir(a.X, a.Y, pas) : parLeNavigateur(d, pas), { pts, n } = r;
+    for (let i = 0; i <= n; i++) { const p = pts[Math.max(0, i - 1)], q = pts[Math.min(n, i + 1)]; pts[i].a = Math.atan2(q.y - p.y, q.x - p.x); }
+    const res = { pts, L: r.L };
+    memoire.set(cle, res); if (memoire.size > 40) memoire.delete(memoire.keys().next().value);
+    return res;
+  }
+  C.echantillonner = (d, pas = 1) => echantillonner(d, pas);        // pour une section qui veut ses points d'avance (o.points dans C.tracer)
+
+  // ---- le canvas : à la taille de sa boîte, × devicePixelRatio ; vidé
+  C.preparer = canvas => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;   // 2 au plus : net, et la mémoire tenue
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    const ctx = canvas.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return { canvas, ctx, dpr, w, h };
+  };
+
+  const fonction = v => typeof v === 'function' ? v : () => v;
+
+  // ---- un câble
+  C.tracer = (scene, d, o = {}) => {
+    if (!TEX) return;
+    const { ctx, dpr } = scene;
+    const larg = fonction(o.largeur ?? 12), opa = fonction(o.opacite ?? 1);
+    const fondu = o.fondu ?? 24, jusqua = Math.max(0, Math.min(1, o.jusqua ?? 1));
+    const { pts, L } = o.points || echantillonner(d, o.pas ?? 1);   // o.points : les points déjà calculés (C.echantillonner), d est alors ignoré
+    const fin = L * jusqua; if (fin <= 0) return;
+    const n = pts.length - 1, W = [], A = [];
+    for (let i = 0; i <= n; i++) {
+      const p = pts[i], t = p.s / L; W[i] = Math.max(.5, larg(p, t));
+      let a = opa(p, t);
+      if (o.debut === 'fondu') a *= Math.min(1, p.s / fondu);
+      if (o.fin === 'fondu' && jusqua >= 1) a *= Math.min(1, (L - p.s) / fondu);
+      A[i] = Math.max(0, Math.min(1, a));
+    }
+    // 1. l'ombre portée : la silhouette du câble, dessinée hors de l'écran, dont seule l'ombre (basse, floue, légère) retombe dessous
+    const om = o.ombre === false ? null : Object.assign({ y: 6, flou: 9, opacite: .16 }, o.ombre || {});
+    if (om) {
+      const loin = scene.canvas.height + 400;
+      ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.shadowColor = `rgba(0,0,0,${om.opacite})`; ctx.shadowBlur = om.flou * dpr; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = (loin + om.y) * dpr;
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
+      for (let i = 0; i < n && pts[i].s < fin; i += 3) {
+        const j = Math.min(n, i + 3); ctx.globalAlpha = A[i] * (om.si ? Math.max(0, Math.min(1, om.si(pts[i]))) : 1); ctx.lineWidth = W[i] * .9;
+        ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y - loin); ctx.lineTo(pts[j].x, pts[j].y - loin); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 2. la tresse : une fine tranche de texture à chaque pas, tournée selon la tangente ; la texture avance avec la longueur
+    const tw = TEX.naturalWidth, th = TEX.naturalHeight;
+    let u = o.phase ?? 0;
+    ctx.save();
+    for (let i = 0; i < n && pts[i].s < fin; i++) {
+      const p = pts[i], q = pts[i + 1], len = q.s - p.s, w = W[i], k = w / th, sw = Math.min(tw - 1, len / k);
+      if (A[i] > 0.002) {
+        const c = Math.cos(p.a), s = Math.sin(p.a);
+        ctx.setTransform(dpr * c, dpr * s, -dpr * s, dpr * c, dpr * p.x, dpr * p.y);
+        ctx.globalAlpha = A[i];
+        const u0 = Math.min(u, tw - sw);
+        ctx.drawImage(TEX, u0, 0, sw, th, -.35, -w / 2, len + .7, w);
+      }
+      u += sw; if (u >= tw) u -= tw;
+    }
+    ctx.restore();
+    // 3. les fiches
+    const ficher = (p, a, w) => {
+      if (!FIC) return;
+      const F = C.FICHE, sc = w / F.cable, c = Math.cos(a), s = Math.sin(a);
+      ctx.save(); ctx.setTransform(dpr * c, dpr * s, -dpr * s, dpr * c, dpr * p.x, dpr * p.y);
+      ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 6 * dpr; ctx.shadowOffsetX = -s * 4 * dpr * 0; ctx.shadowOffsetY = 4 * dpr;
+      ctx.drawImage(FIC, -F.attache * sc, -F.centre * sc, FIC.naturalWidth * sc, FIC.naturalHeight * sc);
+      ctx.restore();
+    };
+    if (o.fin === 'fiche' && jusqua >= 1) ficher(pts[n], pts[n].a, W[n]);
+    if (o.debut === 'fiche') ficher(pts[0], pts[0].a + Math.PI, W[0]);
+  };
+
+  // ---- une animation (de 0 à 1), pour faire « se tracer » un câble ; tout de suite 1 si les animations sont réduites
+  C.animer = (ms, delai, f) => new Promise(fini => {
+    if (C.calme) { f(1); fini(); return; }
+    setTimeout(() => {
+      const t0 = performance.now();
+      const pas = t => { const x = Math.min(1, (t - t0) / ms), k = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; f(k); if (x < 1) requestAnimationFrame(pas); else fini(); };
+      requestAnimationFrame(pas);
+    }, delai);
+  });
+})();
+
+/* Les quatre autres pages (groupe D). Une fonction fermée, sans rien de js/base.js.
+   ?fixe (les captures) ou « réduire les animations » : tout est en place, rien ne bouge.  */
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const fixe = Q.has('fixe');
+  const calme = fixe || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // une page sans bloc de rendez-vous (les pages légales) : le bouton de la barre mène à la page « Prendre rendez-vous »
+  // (en attendant que fabriquer.py écrive ce lien selon la page)
+  if (!document.getElementById('rendez-vous')) $$('a[href="#rendez-vous"]').forEach(a => { a.href = '/rendez-vous'; });
+  if (!$('.pg-anime, [data-rv]')) return;            // pas une des quatre pages
+  if (fixe) document.documentElement.classList.add('pg-fixe');           // les captures : la scène collante est posée à plat
+  if (fixe && Q.has('seul')) {                                            // ?seul=<sélecteur> : seulement ce bloc (une capture courte peint toutes ses images)
+    const garde = $(Q.get('seul'));
+    if (garde) [...document.querySelectorAll('main > *, main > div > *, footer, .as')].forEach(el => { if (!el.contains(garde) && !garde.contains(el)) el.style.display = 'none'; });
+  }
+  if (Q.has('mesure')) addEventListener('load', () => {                   // un relevé pour les captures : la place et l'état des éléments demandés
+    const d = document.createElement('pre'); d.style.cssText = 'position:absolute;z-index:999;left:0;top:0;margin:0;padding:8px;background:#ff0;color:#000;font:11px/1.3 monospace;white-space:pre-wrap;max-width:100%';
+    d.textContent = Q.get('mesure').split(',').map(s => $$(s).map(el => { const r = el.getBoundingClientRect(), c = getComputedStyle(el); const dessus = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return `${s} x${r.left|0} y${(r.top+scrollY)|0} w${r.width|0} h${r.height|0} op${c.opacity} vis${c.visibility} ${el.currentSrc ? 'src:' + el.complete + '/' + el.naturalWidth : ''} dessus:${dessus ? dessus.tagName + '.' + dessus.className : '-'}`; }).join('\n')).join('\n');
+    document.body.appendChild(d);
+  });
+  const vu = (el, fn, marge = '0px 0px -12% 0px', seuil = 0.08) => {
+    if (!('IntersectionObserver' in window)) return fn();
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.disconnect(); fn(); } }), { rootMargin: marge, threshold: seuil });
+    io.observe(el);
+  };
+  const visible = (el, fn) => {                                            // fn(true|false) quand le bloc entre ou sort de l'écran
+    if (!('IntersectionObserver' in window)) return fn(true);
+    new IntersectionObserver(es => es.forEach(x => fn(x.isIntersecting)), { threshold: 0 }).observe(el);
+  };
+
+  // ---- l'apparition des blocs
+  if (!calme) {
+    document.documentElement.classList.add('pg-pret');
+    $$('.pg-anime').forEach(b => vu(b, () => b.classList.add('pg-vu'), '60% 0px 60% 0px', 0));   // bien avant l'écran, dans les deux sens : jamais un vide qui attend
+    // les animations de détail (1/12, note 161, point 36) : les 500 tâches qui s'allument (Le système), les points, les années et les tâches
+    // de chaque fait de l'origine (À propos), la fenêtre et le téléphone de « Votre espace » (L'accompagnement) partent quand leur dessin est
+    // vraiment à l'écran (.pg-joue), plus avec l'apparition du bloc, 60 % d'un écran plus tôt : mesuré, elles se jouaient toutes sous l'écran.
+    // (Les écrans de l'espace : leur boîte commune, car la fenêtre est cachée au téléphone.)
+    [['.syt-500', '.syt'], ['.ap2-origine .ap2-fait', '.ap2-fait'], ['.ac-ecrans', '.ac-espace']].forEach(([quoi, bloc]) => $$(quoi).forEach(el => {
+      const b = el.closest(bloc); if (b) vu(el, () => b.classList.add('pg-joue'), '0px 0px -10% 0px', 0);
+    }));
+  }
+
+  // ---- la profondeur : l'image monte un peu moins vite que la page (au plus 40 px)
+  const prof = $$('[data-pg-profondeur]');
+  if (prof.length && !calme) {
+    let img = 0;
+    const maj = () => { img = 0; prof.forEach(el => {
+      const r = el.getBoundingClientRect(); if (r.bottom < -100 || r.top > innerHeight + 100) return;
+      const k = parseFloat(el.dataset.pgProfondeur) || .15;
+      el.style.setProperty('--pg-dy', Math.max(-40, Math.min(40, -r.top * k)).toFixed(1) + 'px');
+    }); };
+    addEventListener('scroll', () => { if (!img) img = requestAnimationFrame(maj); }, { passive: true }); maj();
+  }
+
+  // ================================================================ Le système : ses scripts sont dans js/sy_*.js (note 154)
+
+  // ================================================================ L'accompagnement (le haut, le câble et les étapes : js/ac_*.js, note 154 ; le sommaire collant est retiré)
+  // ---- l'espace : un chantier passe de « à valider » à « livré », une fois
+  const bascule = $('.ac-bascule');
+  if (bascule && !calme) vu(bascule.closest('.ac-espace'), () => setTimeout(() => {
+    bascule.textContent = 'livré'; bascule.classList.remove('valider'); bascule.classList.add('livre', 'ac-livre-anim');
+  }, 1900), '0px 0px -30% 0px');
+
+  // ================================================================ Prendre rendez-vous
+  // ---- les créneaux : une heure choisie s'enclenche (la fiche se branche dans la prise du jour, js/rdv.js), « Réserver » s'active
+  //      Trois jours d'abord (« Voir plus de jours » pour la suite), quatre heures par jour au plus (« + 3 » pour les autres) : note 154.
+  const rv = $('[data-rv]');
+  if (rv) {
+    const res = $('[data-rv-reserver]', rv), choix = $('[data-rv-choix]', rv), zone = $('[data-rv-jours]', rv);
+    const plusJours = $('[data-rv-plus-jours]', rv), note = $('[data-rv-note]', rv);
+    const calendrier = res.getAttribute('href');                            // le calendrier complet de Cal.com (le lien des exemples)
+    const VISIBLES = 3, PAR_JOUR = 4;
+    let jour = null;
+    const brancher = l => l && l.dispatchEvent(new Event('focus'));          // js/rdv.js vise la ligne qui reçoit le focus
+    const choisir = b => {
+      $$('.rv-h:not(.rv-plus)', rv).forEach(x => { x.classList.toggle('choisi', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      jour = b.closest('[data-rdv-ligne]'); brancher(jour);
+      choix.textContent = b.dataset.rvH;
+      res.removeAttribute('aria-disabled'); res.href = b.dataset.rvLien || calendrier;
+      rv.classList.add('rv-a-choisi');
+    };
+    const montrerJours = () => { $$('.rv-jour', zone).forEach(r => { if (!r.dataset.vide) r.hidden = false; }); plusJours.hidden = true; };
+    const majPlusJours = () => { plusJours.hidden = !$$('.rv-jour', zone).some(r => r.hidden && !r.dataset.vide); };
+    rv.addEventListener('click', ev => {
+      const b = ev.target.closest('.rv-h'); if (!b) return;
+      if (b.classList.contains('rv-plus')) {                                 // « + 3 » : les autres heures du jour
+        const rang = b.closest('.rv-jour'); $$('.rv-h[hidden]', rang).forEach(x => { x.hidden = false; }); b.remove();
+        const suivante = $('.rv-h:not(.rv-plus)[data-n="' + PAR_JOUR + '"]', rang) || $$('.rv-h', rang)[PAR_JOUR]; if (suivante) suivante.focus({ preventScroll: true });
+        return;
+      }
+      choisir(b);
+    });
+    plusJours.addEventListener('click', () => { const premier = $$('.rv-jour', zone).find(r => r.hidden && !r.dataset.vide); montrerJours(); if (premier) premier.querySelector('.rv-h')?.focus({ preventScroll: true }); });
+    rv.addEventListener('pointerleave', () => brancher(jour));              // la souris s'en va : la fiche revient dans le jour choisi
+    res.addEventListener('click', ev => { if (res.getAttribute('aria-disabled') === 'true') ev.preventDefault(); });
+    // au téléphone, une heure choisie : « Réserver » reste en bas de l'écran tant que le pied de la carte n'est pas visible
+    const carte = $('[data-rdv-carte]', rv);
+    let imgBas = 0;
+    const bas = () => {
+      imgBas = 0;
+      const r = carte.getBoundingClientRect();                               // (en mode « dans », la carte a 132 px de plus en bas : on les retire)
+      const dans = innerWidth <= 700 && rv.classList.contains('rv-a-choisi') && r.top < innerHeight - 120 && r.bottom - (rv.classList.contains('rv-dans') ? 132 : 0) > innerHeight - 8;
+      if (dans !== rv.classList.contains('rv-dans')) rv.classList.toggle('rv-dans', dans);
+    };
+    addEventListener('scroll', () => { if (!imgBas) imgBas = requestAnimationFrame(bas); }, { passive: true }); addEventListener('resize', bas); rv.addEventListener('click', () => setTimeout(bas, 0));
+    if (fixe && Q.has('choix')) setTimeout(() => { const b = $$('.rv-h:not(.rv-plus)', rv)[+Q.get('choix')]; if (b) { b.click(); if (Q.has('bas')) { rv.classList.add('rv-dans'); } } }, 600);   // une capture d'un créneau choisi (&bas : la barre du téléphone)
+    if (fixe && Q.has('plus')) montrerJours();
+
+    // les vrais créneaux (data-cal) : l'API publique de Cal.com, sans clé, en lecture seule (comme l'ancien site) ; rien d'autre n'est envoyé.
+    // 2 secondes au plus : sinon les exemples restent, et la ligne sous la carte le dit.
+    const cal = (rv.dataset.cal || '').split('/');
+    if (cal.length === 2 && cal[0] && cal[1] && !fixe && window.fetch) {
+      const TZ = 'Europe/Paris';
+      const jourP = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
+      const nomF = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
+      const heureF = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
+      const joli = d => { const [h, m] = heureF.format(d).split(':'); return `${Number(h)} h ${m === '00' ? '' : m}`.trim(); };
+      const lien = d => `https://cal.com/${cal[0]}/${cal[1]}?date=${jourP(d)}&month=${jourP(d).slice(0, 7)}&slot=${encodeURIComponent(d.toISOString())}`;
+      const e = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+      const ac = 'AbortController' in window ? new AbortController() : null;
+      const debut = jourP(new Date()), fin = jourP(new Date(Date.now() + 15 * 864e5));
+      rv.classList.add('rv-charge'); if (note) note.hidden = true;
+      const req = fetch(`https://api.cal.com/v2/slots?eventTypeSlug=${encodeURIComponent(cal[1])}&username=${encodeURIComponent(cal[0])}&start=${debut}&end=${fin}&timeZone=${TZ}`,
+        { headers: { 'cal-api-version': '2024-09-04' }, credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac ? ac.signal : undefined })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      const delai = new Promise((_, non) => setTimeout(() => { if (ac) ac.abort(); non(new Error('trop long')); }, 2000));
+      Promise.race([req, delai]).then(j => {
+        const demain = jourP(new Date(Date.now() + 864e5));
+        const rangs = $$('.rv-jour', zone);
+        const jours = Object.entries(j.data || {}).filter(([k, v]) => k >= demain && (v || []).length).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, rangs.length);
+        if (!jours.length) throw new Error('vide');
+        // les rangées restent les mêmes éléments (js/rdv.js les garde en mémoire) : on change leur jour et leurs heures, on cache celles en trop
+        rangs.forEach((rang, i) => {
+          if (!jours[i]) { rang.hidden = true; rang.dataset.vide = '1'; return; }
+          const ds = jours[i][1].map(s => new Date(s.start || s.time || s)).filter(d => !isNaN(d)).sort((a, b) => a - b);
+          const nom = nomF.format(ds[0]).replace(/(^|\s)1(\s)/, '$11er$2'), N = nom.charAt(0).toUpperCase() + nom.slice(1);   // « mardi 1er décembre »
+          rang.setAttribute('aria-label', N); $('.rv-nom', rang).innerHTML = `<b>${e(N)}</b>`;
+          const reste = ds.length - PAR_JOUR;
+          $('.rv-heures', rang).innerHTML = ds.map((d, k) => `<button type="button" class="rv-h" data-n="${k}" data-rv-h="${e(N)} · ${e(joli(d))}" data-rv-lien="${e(lien(d))}"${k >= PAR_JOUR ? ' hidden' : ''}>${e(joli(d))}</button>`).join('')
+            + (reste > 0 ? `<button type="button" class="rv-h rv-plus" aria-label="Voir les ${reste} autres heures">+ ${reste}</button>` : '');
+          if (i >= VISIBLES && plusJours.hidden) rang.hidden = false; else if (i >= VISIBLES) rang.hidden = true;
+        });
+        majPlusJours();
+        jour = null; choix.textContent = ''; res.setAttribute('aria-disabled', 'true'); res.href = calendrier; rv.classList.remove('rv-a-choisi', 'rv-dans');   // un choix fait pendant l'attente portait sur un exemple
+        $('.rv-carte-tete b', rv).textContent = 'Les prochains créneaux libres';
+        rv.classList.remove('rv-charge');
+        dispatchEvent(new Event('resize'));                                // le câble se recale sur les nouvelles rangées
+      }).catch(() => { rv.classList.remove('rv-charge'); if (note) note.hidden = false; });
+    } else rv.classList.remove('rv-charge');                               // pas de lecture (?fixe, sans fetch) : les exemples, tout de suite
+  }
+  // ---- pendant le rendez-vous : chaque bulle arrive après son « en train d'écrire »
+  const bulles = $('[data-rv-bulles]');
+  if (bulles && !calme) {
+    const bs = $$('.rv-b', bulles);
+    bulles.classList.add('rv-pret-b');
+    vu(bulles, () => {
+      let t = 200;
+      bs.forEach(b => { setTimeout(() => b.classList.add('ecrit'), t); t += 700; setTimeout(() => { b.classList.remove('ecrit'); b.classList.add('dit'); }, t); t += 400; });
+    }, '0px 0px -25% 0px', .3);
+  }
+
+})();
+
+/* --- 10. Le bloc d'appel à l'action : sur ordinateur (plus de 980 px), le câble du site arrive du bord gauche de l'écran, monte en une courbe
+       douce et se branche dans la prise du bord du conteneur noir ; ses contacts passent au vert. Dessiné par le moteur commun (js/cable-tresse.js),
+       une fois à l'entrée (il se déroule en 0,9 s), puis seulement si la taille change : rien ne tourne en continu, rien au défilement. */
+(() => {
+  const sec = document.querySelector('[data-cta]'), C = window.BemyiaCable;
+  if (!sec || !C) return;
+  const boite = sec.querySelector('[data-cta-boite]'), port = sec.querySelector('.cta-port'), toile = sec.querySelector('.cta-toile');
+  if (!boite || !port || !toile) return;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]fixe\b/.test(location.search);
+  let jusqua = calme ? 1 : 0, vu = false, G = null;
+
+  function mesurer() {
+    if (innerWidth <= 980) { G = null; return; }
+    const s = sec.getBoundingClientRect(), p = port.getBoundingClientRect();
+    const w = Math.max(12, Math.min(18, p.height * .5));                                    // l'épaisseur du câble : celle du rendez-vous
+    G = { w, tx: p.left - s.left + 6, ty: p.top - s.top + p.height / 2 };                   // l'embout entre de 6 px dans la prise
+    G.haut = Math.max(0, Math.round(G.ty - 60)); G.larg = Math.round(G.tx + 4); G.h = 200;
+    Object.assign(toile.style, { top: G.haut + 'px', width: G.larg + 'px', height: G.h + 'px' });
+  }
+  function dessiner() {
+    if (!G) { sec.classList.remove('cta-branche'); return; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(G.larg * dpr), H = Math.round(G.h * dpr);
+    if (toile.width !== W || toile.height !== H) { toile.width = W; toile.height = H; }
+    const ctx = toile.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    const scene = { canvas: toile, ctx, dpr, w: G.larg, h: G.h };
+    const ex = G.tx - C.longueurFiche(G.w), y = G.ty - G.haut, y0 = y + 70, x0 = -2 * G.w;
+    const k = Math.max(40, ex - x0);
+    C.tracer(scene, `M ${x0} ${y0} C ${x0 + k * .55} ${y0}, ${ex - k * .5} ${y}, ${ex} ${y}`, { largeur: G.w, debut: 'net', fin: 'fiche', jusqua, ombre: { y: 6, flou: 9, opacite: .16 } });
+    sec.classList.toggle('cta-branche', jusqua >= 1);
+  }
+  C.pret.then(() => {
+    mesurer(); dessiner();
+    const entrer = () => { vu = true; mesurer(); if (calme) { jusqua = 1; dessiner(); } else C.animer(900, 150, k => { jusqua = k; dessiner(); }); };
+    if (calme || !('IntersectionObserver' in window)) { jusqua = 1; entrer(); }
+    else { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); entrer(); } }, { rootMargin: '0px 0px -15% 0px' }); io.observe(boite); }
+    let t0; const refaire = () => { clearTimeout(t0); t0 = setTimeout(() => { mesurer(); if (vu) dessiner(); }, 120); };
+    addEventListener('resize', refaire);
+    if ('ResizeObserver' in window) new ResizeObserver(refaire).observe(boite);
+  });
+})();
+
+/* --- 6 · Pourquoi nous, en place depuis la note 154 (.s6v2-) : aucun script à elle. Les apparitions sont celles de la base (.anime, .monte) ;
+       le carrousel des logos a son script commun (js/s6_commun.js). L'ancienne version et son script : sections/s6_b.py, js/s6_b.js. */

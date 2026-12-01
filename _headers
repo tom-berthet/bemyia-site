@@ -1,0 +1,6 @@
+/paquets/*
+  Cache-Control: public, max-age=31536000, immutable
+/polices/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=604800
