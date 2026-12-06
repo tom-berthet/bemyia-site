@@ -69,6 +69,729 @@
   }
 })();
 
+/* Copié de conversations/00-bemyia/missions/agents-ia/14-agents-en-code/formes.js le 6/12/2026 (note 236) : la source est là-bas. */
+/* INTERNE. Mission « La direction des agents IA », 14-agents-en-code. Écrit par outils/formes.py (ne pas retoucher à la main).
+   Les cinq silhouettes relevées sur la référence choisie par Tom (Grille de blobs noirs minimalistes.png) : le côté droit,
+   net sur l'image, reflété à gauche (le gauche y est entamé par la lumière), puis lissé.
+   Unité : le pixel de la référence ; origine : le milieu du corps, au sol ; y négatif vers le haut.
+   l, h : largeur et hauteur du corps ; yeux : le centre de l'œil gauche et du droit. */
+window.BEMYIA_FORMES = {
+ "boule": {
+  "l": 322.1,
+  "h": 340.0,
+  "d": "M-0 -340C5.4 -340 10.9 -339.8 16.2 -339.2C21.6 -338.7 27 -338 32.3 -336.9C37.6 -335.8 42.9 -334.4 48.1 -332.8C53.2 -331.2 58.3 -329.3 63.3 -327.1C68.2 -324.9 73.1 -322.5 77.8 -319.8C82.5 -317.1 87 -314.1 91.4 -310.9C95.8 -307.7 100.1 -304.3 104.1 -300.7C108.2 -297.1 112.1 -293.4 115.8 -289.4C119.5 -285.4 123 -281.3 126.2 -276.9C129.5 -272.6 132.6 -268.1 135.4 -263.5C138.2 -258.9 140.9 -254.1 143.2 -249.3C145.6 -244.4 147.8 -239.4 149.7 -234.4C151.7 -229.3 153.4 -224.1 154.8 -218.9C156.2 -213.7 157.4 -208.4 158.3 -203C159.3 -197.7 160 -192.3 160.5 -186.9C160.9 -181.5 161.1 -176.1 161 -170.7C161 -165.2 160.7 -159.8 160.2 -154.4C159.6 -149 158.9 -143.6 157.9 -138.3C156.9 -133 155.7 -127.7 154.2 -122.5C152.7 -117.3 150.9 -112.1 149 -107.1C147 -102 144.9 -97 142.5 -92.2C140.1 -87.3 137.5 -82.6 134.6 -77.9C131.8 -73.3 128.8 -68.8 125.6 -64.4C122.4 -60.1 118.9 -55.9 115.3 -51.9C111.6 -47.8 107.8 -44 103.8 -40.3C99.7 -36.7 95.5 -33.4 91.1 -30.2C86.7 -27.1 82.1 -24.1 77.4 -21.4C72.7 -18.7 67.8 -16.2 62.9 -14C58 -11.8 52.9 -9.9 47.8 -8.1C42.6 -6.4 37.4 -4.8 32.2 -3.5C26.9 -2.2 21.6 -0.8 16.3 -0.2C10.9 0 5.4 0 -0 0C-5.4 -0 -10.9 0 -16.3 -0.2C-21.6 -0.8 -26.9 -2.2 -32.2 -3.5C-37.4 -4.8 -42.6 -6.4 -47.8 -8.1C-52.9 -9.9 -58 -11.8 -62.9 -14C-67.8 -16.2 -72.7 -18.7 -77.4 -21.4C-82.1 -24.1 -86.7 -27.1 -91.1 -30.2C-95.5 -33.4 -99.7 -36.7 -103.8 -40.3C-107.8 -44 -111.6 -47.8 -115.3 -51.9C-118.9 -55.9 -122.4 -60.1 -125.6 -64.4C-128.8 -68.8 -131.8 -73.3 -134.6 -77.9C-137.5 -82.6 -140.1 -87.3 -142.5 -92.2C-144.9 -97 -147 -102 -149 -107.1C-150.9 -112.1 -152.7 -117.3 -154.2 -122.5C-155.7 -127.7 -156.9 -133 -157.9 -138.3C-158.9 -143.6 -159.6 -149 -160.2 -154.4C-160.7 -159.8 -161 -165.2 -161 -170.7C-161.1 -176.1 -160.9 -181.5 -160.5 -186.9C-160 -192.3 -159.3 -197.7 -158.3 -203C-157.4 -208.4 -156.2 -213.7 -154.8 -218.9C-153.4 -224.1 -151.7 -229.3 -149.7 -234.4C-147.8 -239.4 -145.6 -244.4 -143.2 -249.3C-140.9 -254.1 -138.2 -258.9 -135.4 -263.5C-132.6 -268.1 -129.5 -272.6 -126.2 -276.9C-123 -281.3 -119.5 -285.4 -115.8 -289.4C-112.1 -293.4 -108.2 -297.1 -104.1 -300.7C-100.1 -304.3 -95.8 -307.7 -91.4 -310.9C-87 -314.1 -82.5 -317.1 -77.8 -319.8C-73.1 -322.5 -68.2 -324.9 -63.3 -327.1C-58.3 -329.3 -53.2 -331.2 -48.1 -332.8C-42.9 -334.4 -37.6 -335.8 -32.3 -336.9C-27 -338 -21.6 -338.7 -16.2 -339.2C-10.9 -339.8 -5.4 -340 -0 -340Z",
+  "yeux": [
+   [
+    -6.3,
+    -214.3
+   ],
+   [
+    49.0,
+    -215.4
+   ]
+  ]
+ },
+ "galet": {
+  "l": 347.6,
+  "h": 275.8,
+  "d": "M0 -275.8C5.2 -275.8 10.3 -275.8 15.5 -275.5C20.6 -275.3 25.8 -274.8 30.9 -274.2C36 -273.5 41.1 -272.7 46.2 -271.6C51.2 -270.6 56.2 -269.4 61.2 -268C66.2 -266.6 71.1 -265 75.9 -263.1C80.7 -261.3 85.5 -259.3 90.1 -257.1C94.8 -254.8 99.3 -252.4 103.8 -249.8C108.2 -247.1 112.5 -244.3 116.7 -241.3C120.9 -238.3 125 -235.1 128.8 -231.7C132.7 -228.3 136.4 -224.6 139.9 -220.8C143.4 -217.1 146.7 -213.1 149.7 -208.9C152.8 -204.7 155.6 -200.4 158.1 -195.9C160.6 -191.4 162.9 -186.7 164.9 -182C166.8 -177.2 168.4 -172.3 169.8 -167.3C171.1 -162.3 172.1 -157.2 172.8 -152.1C173.4 -147 173.8 -141.8 173.8 -136.7C173.8 -131.5 173.4 -126.4 172.7 -121.3C172 -116.2 170.9 -111.1 169.6 -106.1C168.2 -101.1 166.6 -96.2 164.6 -91.4C162.7 -86.7 160.5 -82 158.1 -77.4C155.6 -72.9 152.8 -68.5 149.9 -64.3C146.9 -60.1 143.7 -56 140.3 -52.2C136.9 -48.3 133.2 -44.6 129.4 -41.2C125.6 -37.7 121.5 -34.5 117.3 -31.5C113.1 -28.5 108.7 -25.8 104.2 -23.3C99.7 -20.7 95.1 -18.3 90.5 -16.2C85.8 -14 81 -12.1 76.1 -10.4C71.3 -8.6 66.3 -7 61.4 -5.8C56.4 -4.5 51.3 -3.6 46.2 -2.6C41.1 -1.7 36.1 -0.5 31 -0.1C25.8 0 20.6 -0 15.5 0C10.3 0 5.2 0 0 0C-5.2 0 -10.3 0 -15.5 0C-20.6 -0 -25.8 0 -31 -0.1C-36.1 -0.5 -41.1 -1.7 -46.2 -2.6C-51.3 -3.6 -56.4 -4.5 -61.4 -5.8C-66.3 -7 -71.3 -8.6 -76.1 -10.4C-81 -12.1 -85.8 -14 -90.5 -16.2C-95.1 -18.3 -99.7 -20.7 -104.2 -23.3C-108.7 -25.8 -113.1 -28.5 -117.3 -31.5C-121.5 -34.5 -125.6 -37.7 -129.4 -41.2C-133.2 -44.6 -136.9 -48.3 -140.3 -52.2C-143.7 -56 -146.9 -60.1 -149.9 -64.3C-152.8 -68.5 -155.6 -72.9 -158.1 -77.4C-160.5 -82 -162.7 -86.7 -164.6 -91.4C-166.6 -96.2 -168.2 -101.1 -169.6 -106.1C-170.9 -111.1 -172 -116.2 -172.7 -121.3C-173.4 -126.4 -173.8 -131.5 -173.8 -136.7C-173.8 -141.8 -173.4 -147 -172.8 -152.1C-172.1 -157.2 -171.1 -162.3 -169.8 -167.3C-168.4 -172.3 -166.8 -177.2 -164.9 -182C-162.9 -186.7 -160.6 -191.4 -158.1 -195.9C-155.6 -200.4 -152.8 -204.7 -149.7 -208.9C-146.7 -213.1 -143.4 -217.1 -139.9 -220.8C-136.4 -224.6 -132.7 -228.3 -128.8 -231.7C-125 -235.1 -120.9 -238.3 -116.7 -241.3C-112.5 -244.3 -108.2 -247.1 -103.8 -249.8C-99.3 -252.4 -94.8 -254.8 -90.1 -257.1C-85.5 -259.3 -80.7 -261.3 -75.9 -263.1C-71.1 -265 -66.2 -266.6 -61.2 -268C-56.2 -269.4 -51.2 -270.6 -46.2 -271.6C-41.1 -272.7 -36 -273.5 -30.9 -274.2C-25.8 -274.8 -20.6 -275.3 -15.5 -275.5C-10.3 -275.8 -5.2 -275.8 0 -275.8Z",
+  "yeux": [
+   [
+    -6.6,
+    -180.6
+   ],
+   [
+    49.1,
+    -181.7
+   ]
+  ]
+ },
+ "goutte": {
+  "l": 311.8,
+  "h": 371.4,
+  "d": "M0 -371.4C5.5 -371.4 11.1 -370.8 16.5 -369.6C21.9 -368.5 27.2 -366.6 32.2 -364.3C37.2 -362.1 42 -359.1 46.5 -355.9C51 -352.7 55.1 -348.9 59 -345C62.9 -341.1 66.4 -336.7 69.7 -332.3C73.1 -327.9 76.1 -323.2 79 -318.6C82 -313.9 84.7 -309.1 87.5 -304.3C90.2 -299.4 92.9 -294.6 95.5 -289.7C98.2 -284.9 100.9 -280 103.5 -275.2C106.2 -270.3 109 -265.5 111.7 -260.7C114.4 -255.9 117.2 -251.1 119.9 -246.2C122.6 -241.4 125.3 -236.6 127.9 -231.7C130.5 -226.8 133.1 -221.9 135.5 -216.9C137.9 -211.9 140.2 -206.9 142.3 -201.8C144.4 -196.6 146.4 -191.4 148.1 -186.2C149.8 -180.9 151.3 -175.6 152.5 -170.2C153.7 -164.8 154.6 -159.3 155.2 -153.8C155.7 -148.3 156 -142.7 155.9 -137.2C155.7 -131.7 155.3 -126.1 154.5 -120.6C153.7 -115.2 152.5 -109.7 151.1 -104.4C149.6 -99.1 147.8 -93.8 145.8 -88.6C143.8 -83.5 141.4 -78.4 138.8 -73.6C136.2 -68.7 133.3 -63.9 130.2 -59.4C127 -54.9 123.6 -50.4 119.9 -46.3C116.3 -42.2 112.3 -38.2 108.1 -34.7C103.9 -31.1 99.4 -27.8 94.8 -24.7C90.2 -21.7 85.4 -18.9 80.4 -16.4C75.5 -14 70.3 -11.9 65.1 -9.9C59.9 -8 54.6 -6.4 49.3 -4.9C44 -3.4 38.6 -1.8 33.2 -0.9C27.7 -0.1 22.1 -0.2 16.6 0C11.1 0 5.5 0 0 0C-5.5 0 -11.1 0 -16.6 0C-22.1 -0.2 -27.7 -0.1 -33.2 -0.9C-38.6 -1.8 -44 -3.4 -49.3 -4.9C-54.6 -6.4 -59.9 -8 -65.1 -9.9C-70.3 -11.9 -75.5 -14 -80.4 -16.4C-85.4 -18.9 -90.2 -21.7 -94.8 -24.7C-99.4 -27.8 -103.9 -31.1 -108.1 -34.7C-112.3 -38.2 -116.3 -42.2 -119.9 -46.3C-123.6 -50.4 -127 -54.9 -130.2 -59.4C-133.3 -63.9 -136.2 -68.7 -138.8 -73.6C-141.4 -78.4 -143.8 -83.5 -145.8 -88.6C-147.8 -93.8 -149.6 -99.1 -151.1 -104.4C-152.5 -109.7 -153.7 -115.2 -154.5 -120.6C-155.3 -126.1 -155.7 -131.7 -155.9 -137.2C-156 -142.7 -155.7 -148.3 -155.2 -153.8C-154.6 -159.3 -153.7 -164.8 -152.5 -170.2C-151.3 -175.6 -149.8 -180.9 -148.1 -186.2C-146.4 -191.4 -144.4 -196.6 -142.3 -201.8C-140.2 -206.9 -137.9 -211.9 -135.5 -216.9C-133.1 -221.9 -130.5 -226.8 -127.9 -231.7C-125.3 -236.6 -122.6 -241.4 -119.9 -246.2C-117.2 -251.1 -114.4 -255.9 -111.7 -260.7C-109 -265.5 -106.2 -270.3 -103.5 -275.2C-100.9 -280 -98.2 -284.9 -95.5 -289.7C-92.9 -294.6 -90.2 -299.4 -87.5 -304.3C-84.7 -309.1 -82 -313.9 -79 -318.6C-76.1 -323.2 -73.1 -327.9 -69.7 -332.3C-66.4 -336.7 -62.9 -341.1 -59 -345C-55.1 -348.9 -51 -352.7 -46.5 -355.9C-42 -359.1 -37.2 -362.1 -32.2 -364.3C-27.2 -366.6 -21.9 -368.5 -16.5 -369.6C-11.1 -370.8 -5.5 -371.4 0 -371.4Z",
+  "yeux": [
+   [
+    -17.6,
+    -215.3
+   ],
+   [
+    37.5,
+    -216.3
+   ]
+  ]
+ },
+ "capsule": {
+  "l": 246.2,
+  "h": 382.2,
+  "d": "M-0 -382.2C5.4 -382.2 10.9 -381.7 16.2 -380.9C21.6 -380.1 26.9 -378.9 32.1 -377.4C37.3 -375.8 42.4 -373.8 47.3 -371.6C52.2 -369.3 57 -366.6 61.5 -363.7C66 -360.8 70.4 -357.5 74.5 -354C78.7 -350.5 82.6 -346.7 86.2 -342.7C89.9 -338.7 93.3 -334.5 96.5 -330C99.6 -325.6 102.5 -321 105.1 -316.3C107.7 -311.5 110 -306.6 112.1 -301.6C114.2 -296.6 116 -291.4 117.5 -286.2C119 -281 120.1 -275.7 121 -270.3C121.8 -265 122.3 -259.6 122.6 -254.2C122.9 -248.7 122.9 -243.3 122.9 -237.9C123 -232.5 122.9 -227 122.9 -221.6C122.9 -216.2 122.9 -210.8 122.9 -205.3C122.9 -199.9 122.9 -194.5 122.9 -189.1C122.9 -183.6 122.9 -178.2 122.9 -172.8C122.9 -167.4 122.9 -161.9 123 -156.5C123 -151.1 123 -145.7 123 -140.2C123 -134.8 123.2 -129.4 123 -124C122.8 -118.6 122.5 -113.1 121.8 -107.8C121 -102.4 119.9 -97 118.6 -91.8C117.3 -86.6 115.6 -81.4 113.7 -76.3C111.7 -71.2 109.5 -66.3 107 -61.5C104.4 -56.7 101.6 -52 98.4 -47.6C95.3 -43.2 91.8 -39 88.1 -35.1C84.3 -31.2 80.2 -27.6 76 -24.3C71.7 -20.9 67.2 -17.9 62.4 -15.2C57.7 -12.6 52.7 -10.4 47.7 -8.4C42.7 -6.4 37.4 -4.8 32.2 -3.4C27 -2.1 21.6 -0.8 16.3 -0.3C10.9 0 5.4 0 -0 0C-5.4 -0 -10.9 0 -16.3 -0.3C-21.6 -0.8 -27 -2.1 -32.2 -3.4C-37.4 -4.8 -42.7 -6.4 -47.7 -8.4C-52.7 -10.4 -57.7 -12.6 -62.4 -15.2C-67.2 -17.9 -71.7 -20.9 -76 -24.3C-80.2 -27.6 -84.3 -31.2 -88.1 -35.1C-91.8 -39 -95.3 -43.2 -98.4 -47.6C-101.6 -52 -104.4 -56.7 -107 -61.5C-109.5 -66.3 -111.7 -71.2 -113.7 -76.3C-115.6 -81.4 -117.3 -86.6 -118.6 -91.8C-119.9 -97 -121 -102.4 -121.8 -107.8C-122.5 -113.1 -122.8 -118.6 -123 -124C-123.2 -129.4 -123 -134.8 -123 -140.2C-123 -145.7 -123 -151.1 -123 -156.5C-122.9 -161.9 -122.9 -167.4 -122.9 -172.8C-122.9 -178.2 -122.9 -183.6 -122.9 -189.1C-122.9 -194.5 -122.9 -199.9 -122.9 -205.3C-122.9 -210.8 -122.9 -216.2 -122.9 -221.6C-122.9 -227 -123 -232.5 -122.9 -237.9C-122.9 -243.3 -122.9 -248.7 -122.6 -254.2C-122.3 -259.6 -121.8 -265 -121 -270.3C-120.1 -275.7 -119 -281 -117.5 -286.2C-116 -291.4 -114.2 -296.6 -112.1 -301.6C-110 -306.6 -107.7 -311.5 -105.1 -316.3C-102.5 -321 -99.6 -325.6 -96.5 -330C-93.3 -334.5 -89.9 -338.7 -86.2 -342.7C-82.6 -346.7 -78.7 -350.5 -74.5 -354C-70.4 -357.5 -66 -360.8 -61.5 -363.7C-57 -366.6 -52.2 -369.3 -47.3 -371.6C-42.4 -373.8 -37.3 -375.8 -32.1 -377.4C-26.9 -378.9 -21.6 -380.1 -16.2 -380.9C-10.9 -381.7 -5.4 -382.2 -0 -382.2Z",
+  "yeux": [
+   [
+    -14.3,
+    -236.8
+   ],
+   [
+    40.1,
+    -237.5
+   ]
+  ]
+ },
+ "cube": {
+  "l": 321.5,
+  "h": 337.8,
+  "d": "M0 -337.8C5.9 -337.8 11.8 -337.8 17.8 -337.7C23.7 -337.6 29.6 -337.5 35.5 -337.2C41.4 -337 47.3 -336.7 53.2 -336.2C59.1 -335.8 65 -335.3 70.9 -334.5C76.7 -333.6 82.6 -332.6 88.3 -331.1C94 -329.6 99.7 -327.8 105.1 -325.3C110.4 -322.9 115.7 -319.9 120.4 -316.5C125.2 -313 129.7 -309 133.6 -304.6C137.5 -300.2 141 -295.3 143.9 -290.2C146.9 -285.1 149.3 -279.6 151.3 -274.1C153.3 -268.5 154.7 -262.7 155.9 -256.9C157.1 -251.2 157.8 -245.3 158.4 -239.4C159 -233.5 159.3 -227.6 159.6 -221.7C159.9 -215.7 159.9 -209.8 160.1 -203.9C160.2 -198 160.2 -192.1 160.3 -186.2C160.4 -180.2 160.5 -174.3 160.5 -168.4C160.6 -162.5 160.6 -156.6 160.7 -150.6C160.7 -144.7 160.8 -138.8 160.8 -132.9C160.7 -127 160.7 -121.1 160.5 -115.1C160.3 -109.2 160.1 -103.3 159.5 -97.4C158.9 -91.5 158.2 -85.6 156.9 -79.9C155.7 -74.1 154.2 -68.3 152.1 -62.8C150 -57.3 147.5 -51.8 144.5 -46.8C141.5 -41.7 137.9 -36.9 133.9 -32.6C129.9 -28.3 125.3 -24.4 120.5 -21C115.6 -17.6 110.3 -14.8 104.9 -12.4C99.6 -10 93.9 -8.2 88.2 -6.6C82.5 -5.1 76.6 -4.1 70.8 -3C65 -2 59.1 -0.8 53.3 -0.3C47.4 0 41.4 -0.1 35.5 0C29.6 0 23.7 0 17.8 0C11.8 0 5.9 0 -0 0C-5.9 0 -11.8 0 -17.8 0C-23.7 0 -29.6 0 -35.5 0C-41.4 -0.1 -47.4 0 -53.3 -0.3C-59.1 -0.8 -65 -2 -70.8 -3C-76.6 -4.1 -82.5 -5.1 -88.2 -6.6C-93.9 -8.2 -99.6 -10 -104.9 -12.4C-110.3 -14.8 -115.6 -17.6 -120.5 -21C-125.3 -24.4 -129.9 -28.3 -133.9 -32.6C-137.9 -36.9 -141.5 -41.7 -144.5 -46.8C-147.5 -51.8 -150 -57.3 -152.1 -62.8C-154.2 -68.3 -155.7 -74.1 -156.9 -79.9C-158.2 -85.6 -158.9 -91.5 -159.5 -97.4C-160.1 -103.3 -160.3 -109.2 -160.5 -115.1C-160.7 -121.1 -160.7 -127 -160.8 -132.9C-160.8 -138.8 -160.7 -144.7 -160.7 -150.6C-160.6 -156.6 -160.6 -162.5 -160.5 -168.4C-160.5 -174.3 -160.4 -180.2 -160.3 -186.2C-160.2 -192.1 -160.2 -198 -160.1 -203.9C-159.9 -209.8 -159.9 -215.7 -159.6 -221.7C-159.3 -227.6 -159 -233.5 -158.4 -239.4C-157.8 -245.3 -157.1 -251.2 -155.9 -256.9C-154.7 -262.7 -153.3 -268.5 -151.3 -274.1C-149.3 -279.6 -146.9 -285.1 -143.9 -290.2C-141 -295.3 -137.5 -300.2 -133.6 -304.6C-129.7 -309 -125.2 -313 -120.4 -316.5C-115.7 -319.9 -110.4 -322.9 -105.1 -325.3C-99.7 -327.8 -94 -329.6 -88.3 -331.1C-82.6 -332.6 -76.7 -333.6 -70.9 -334.5C-65 -335.3 -59.1 -335.8 -53.2 -336.2C-47.3 -336.7 -41.4 -337 -35.5 -337.2C-29.6 -337.5 -23.7 -337.6 -17.8 -337.7C-11.8 -337.8 -5.9 -337.8 0 -337.8Z",
+  "yeux": [
+   [
+    -9.9,
+    -225.8
+   ],
+   [
+    43.7,
+    -226.5
+   ]
+  ]
+ }
+};
+
+/* Copié de conversations/00-bemyia/missions/agents-ia/14-agents-en-code/agent.js le 6/12/2026 (note 236) : la source est là-bas. */
+/* INTERNE. Mission « La direction des agents IA », 14-agents-en-code. Claude, le 6/12/2026. Rien n'est décidé, rien n'est publié.
+
+   Les agents de Bemyia, en code (SVG, CSS, un peu de script ; aucune image générée).
+   Les cinq formes sont relevées sur la référence choisie par Tom (formes.js, écrit par outils/formes.py).
+   Deux finitions : « lumiere » (A, la principale, d'après la matière choisie par Tom le 6/12 à 13 h, kit-agents-salve-6 :
+   un graphite très sombre, une lumière blanche laiteuse et douce sur les bords, comme venue de l'intérieur ; aucun reflet)
+   et « mat » (B, l'essai : un noir mat uniforme, dont le volume vient seulement d'un assombrissement doux vers le bas et les
+   bords, et de l'ombre de contact).
+
+   Utilisation (charger formes.js puis agent.js) :
+     var a = BemyiaAgent.creer({ forme: "boule", finition: "lumiere", etat: "repos", taille: 96 });
+     conteneur.appendChild(a.el);
+     a.etat("travaille");                 // repos, reflechit, travaille, attend, fini, content, concentre, surpris,
+                                          // endormi, curieux, cherche, daccord
+     a.regarder(-10, 0, 1500);            // le regard (en unités de la forme), tenu 1,5 s
+     BemyiaAgent.svg({ forme: "cube", finition: "lumiere" })  → un SVG autonome (les fichiers de svg/)
+   Options de creer : forme, finition, etat, yeux (pilule, par défaut depuis la revue de Tom du 6/12, note 230 ; ovale, rond,
+   incline, grand, point), taille (px, le plus grand côté de la boîte) ou echelle (px par unité, pour garder les mêmes
+   proportions entre plusieurs agents), icone (dessin simplifié pour 16 à 48 px), ombre (vrai par défaut), boucle (fini : un
+   saut toutes les 4 s), nom (pour les lecteurs d'écran), suivre (le regard suit la souris, vrai par défaut).
+   Les yeux (note 231) : ceux de MAX, deux pilules plates d'un blanc doux et plein, à fleur de la matière, serrées ; ni relief,
+   ni brillance, ni creux sombre autour.
+   En petit : avec une taille de 64 px ou moins (dessin complet), les yeux grandissent un peu et s'écartent, d'autant plus que
+   l'agent est petit (jusqu'à 24 px), pour rester lisibles.
+   Si l'appareil demande moins d'animations, rien ne bouge : chaque état reste lisible à l'arrêt. */
+(function (W) {
+  "use strict";
+  var F = W.BEMYIA_FORMES;
+  // les yeux de MAX (notes 230 et 231 ; mesurés sur son image) : deux pilules deux fois plus hautes que larges, espacées d'une
+  // demi-largeur. Pilule : 31 × 64 unités (unités = pixels de la référence des formes) ; ecart : d'un centre à l'autre
+  var OEIL = { rx: 19.2, ry: 32, angle: 3.5, ecart: 46 };
+  // la largeur de chaque variante, en largeurs de pilule : l'écart entre les yeux la suit (toujours une demi-largeur de vide)
+  var LARG = { pilule: 1, ovale: 1.24, incline: 1.24, rond: 1.6, grand: 1.5, point: .9 };
+  var BLANC = "#f9f9fb";
+  var MARGE = 36, SOL = 32, uid = 0;
+  var doc = W.document;
+  var calme = !!(W.matchMedia && W.matchMedia("(prefers-reduced-motion: reduce)").matches) || /[?&]fixe\b/.test((W.location || {}).search || "");
+
+  function n1(v) { return String(Math.round(v * 10) / 10); }
+
+  /* ---------------------------------------------------------------- la boîte (viewBox) d'une forme */
+  function boite(f, icone) {
+    if (icone) { var c = Math.max(f.l, f.h) * 1.08; return { x: -c / 2, y: -f.h / 2 - c / 2, w: c, h: c }; }
+    var w = f.l + 2 * MARGE, haut = -f.h - MARGE;
+    return { x: -w / 2, y: haut, w: w, h: SOL - haut };
+  }
+  function vb(b) { return n1(b.x) + " " + n1(b.y) + " " + n1(b.w) + " " + n1(b.h); }
+
+  /* ---------------------------------------------------------------- les yeux : où, et quelle taille */
+  // en petit (une taille donnée de 64 px ou moins, dessin complet) : p va de 0 (64 px) à 1 (24 px et moins)
+  function petit(o) { return o.icone || !o.taille ? 0 : Math.max(0, Math.min(1, (64 - o.taille) / 40)); }
+  function placeYeux(f, o) {
+    var g = f.yeux[0], d = f.yeux[1], p = petit(o), m = (g[0] + d[0]) / 2, my = (g[1] + d[1]) / 2;
+    if (!o.icone) {
+      // au milieu des yeux relevés sur la référence, serrés comme ceux de MAX ; en petit, un peu plus grands et plus écartés
+      // (sinon, à 24 px, deux traits de 2 px qui se touchent)
+      var de = OEIL.ecart / 2 * (LARG[o.yeux || "pilule"] || 1) * (1 + .4 * p);
+      return { k: 1 + .3 * p, c: [[m - de, my], [m + de, my]], mil: m, p: p };
+    }
+    // en icône : agrandis, un peu plus écartés, centrés (à 16 px, deux yeux serrés se fondraient en un seul)
+    var k = o.k || 1.45, cy = (g[1] + d[1]) / 2 - (k - 1) * 8, e = OEIL.ecart * k * 1.12;
+    return { k: k, c: [[-e / 2, cy], [e / 2, cy]], mil: 0 };
+  }
+  // un œil, comme ceux de MAX : un blanc doux, plein et plat, à fleur de la matière, comme une lumière qui vient de dedans ;
+  // un bord net, à peine adouci (un fin trait du même blanc, à moitié transparent). Ni relief, ni brillance, ni creux sombre.
+  function oeil(v, cx, cy, k, cote) {
+    var rx = OEIL.rx * k, ry = OEIL.ry * k;
+    var att = ' fill="' + BLANC + '" stroke="' + BLANC + '" stroke-opacity=".35" stroke-width="' + n1(3 * k) + '"';
+    if (v === "pilule") { var w = rx * 1.62, h = ry * 2; return '<rect x="' + n1(cx - w / 2) + '" y="' + n1(cy - h / 2) + '" width="' + n1(w) + '" height="' + n1(h) + '" rx="' + n1(w / 2) + '"' + att + "/>"; }
+    if (v === "rond") return '<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(25 * k) + '"' + att + "/>";
+    if (v === "point") return '<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(14 * k) + '"' + att + "/>";
+    if (v === "grand") return '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx * 1.22) + '" ry="' + n1(ry * 1.2) + '" transform="rotate(' + OEIL.angle + " " + n1(cx) + " " + n1(cy) + ')"' + att + "/>";
+    var a = v === "incline" ? cote * 13 : OEIL.angle;
+    return '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx) + '" ry="' + n1(ry) + '" transform="rotate(' + a + " " + n1(cx) + " " + n1(cy) + ')"' + att + "/>";
+  }
+  function arc(cx, cy, k) {
+    var w = 14 * k, h = 22 * k;   // plus étroits que l'œil plus l'écart : les deux arcs restent séparés (yeux serrés, note 231)
+    return "M" + n1(cx - w) + " " + n1(cy + h * .3) + "Q" + n1(cx) + " " + n1(cy - h * 1.25) + " " + n1(cx + w) + " " + n1(cy + h * .3);
+  }
+
+  /* ---------------------------------------------------------------- la matière */
+  function defsCorps(f, id, fin) {
+    if (fin === "mat") {
+      // B : un noir mat ; le haut du corps à peine moins sombre, plus sombre vers les bords et vers le bas. Aucun reflet.
+      return '<radialGradient id="' + id + 'm" cx=".5" cy=".42" r=".62" fx=".5" fy=".36">' +
+        '<stop offset="0" stop-color="#29292d"/><stop offset=".5" stop-color="#212124"/><stop offset=".78" stop-color="#18181a"/>' +
+        '<stop offset=".93" stop-color="#111113"/><stop offset="1" stop-color="#0c0c0e"/></radialGradient>' +
+        '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".42"/></linearGradient>';
+    }
+    // A : la matière choisie par Tom (kit-agents-salve-6 puis salve-7, colonnes 1 et 2), un peu moins noire : un graphite très
+    // sombre, à peine plus clair au milieu. Sa lumière est un calque à part (lumiere()), qui dit son état.
+    return '<radialGradient id="' + id + 'm" cx=".5" cy=".44" r=".62"><stop offset="0" stop-color="#1b1b1e"/><stop offset=".55" stop-color="#18181b"/>' +
+      '<stop offset=".82" stop-color="#151517"/><stop offset="1" stop-color="#121214"/></radialGradient>' +
+      '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></linearGradient>';
+  }
+  function corps(f, id) {
+    return '<path d="' + f.d + '" fill="url(#' + id + 'm)"/><path d="' + f.d + '" fill="url(#' + id + 'b)"/>';
+  }
+  // la lumière de l'agent : une lumière blanche laiteuse qui naît du bord et s'éteint vers l'intérieur (un liseré fin et un halo
+  // large, relevés sur la référence) ; elle faiblit vers le bas, là où il touche le sol. Aucun point de reflet, rien ne sort
+  // de la silhouette. Pleine, elle vaut la référence salve-6 ; son intensité (l'opacité du calque) dit l'état de l'agent.
+  function lumiere(f, id, fond) {
+    var L = f.l, clair = fond !== "sombre", sombre = fond !== "clair";
+    return "<defs>" +
+      // sur fond clair : la même lumière, plus faible, comme le bord de la référence (salve 3, mesuré) : un gris doux tout au
+      // bord, qui s'assombrit vers l'intérieur sans palier. Pas de filet sombre au bord ni d'anneau : le bord se détache du blanc
+      // par un dégradé, net et doux (6/12, note 230 : « lisser » le contour sur fond blanc)
+      (clair ? '<filter id="' + id + 'c" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="' + n1(L * .008) + '" result="f1"/>' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="' + n1(L * .045) + '" result="f2"/>' +
+      // 0,2 × (1 − flou fin) + 0,8 × (1 − flou large) : la moitié de la lumière du fond sombre au bord même, puis le fondu
+      '<feComposite in="f1" in2="f2" operator="arithmetic" k2="-.2" k3="-.8" k4="1" result="e"/>' +
+      '<feColorMatrix in="e" type="matrix" values="0 0 0 0 .95  0 0 0 0 .95  0 0 0 0 .97  0 0 0 1 0" result="l"/>' +
+      '<feComposite in="l" in2="SourceAlpha" operator="in"/></filter>' : "") +
+      (sombre ? '<filter id="' + id + 'v" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="' + n1(L * .009) + '" result="f1"/>' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="' + n1(L * .09) + '" result="f2"/>' +
+      // 1,1 × (1 − flou fin) + 0,85 × (1 − flou large), gardée dans la silhouette : pleine au bord même, sans filet sombre
+      '<feComposite in="f1" in2="f2" operator="arithmetic" k2="-1.1" k3="-.85" k4="1.95" result="e"/>' +
+      '<feColorMatrix in="e" type="matrix" values="0 0 0 0 .95  0 0 0 0 .95  0 0 0 0 .97  0 0 0 1 0" result="l"/>' +
+      '<feComposite in="l" in2="SourceAlpha" operator="in"/></filter>' : "") +
+      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".58" stop-color="#fff"/>' +
+      '<stop offset="1" stop-color="#3c3c3c"/></linearGradient>' +
+      '<mask id="' + id + 'k" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#' + id + 'g)"/></mask></defs>' +
+      '<g mask="url(#' + id + 'k)">' +
+      (clair ? '<path class="bm-lum-c" d="' + f.d + '" filter="url(#' + id + 'c)"/>' : "") +
+      (sombre ? '<path class="bm-lum-s" d="' + f.d + '" filter="url(#' + id + 'v)"/>' : "") + "</g>";
+  }
+  function ombre(f, id, lueur) {
+    // lueur (au choix) : une très légère lumière au sol sous l'agent, comme la salve 7 sur fond sombre
+    return (lueur ? '<defs><radialGradient id="' + id + 'u"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/>' +
+      '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse class="bm-lueur" cx="0" cy="' + n1(f.h * .01) + '" rx="' + n1(f.l * .62) + '" ry="' + n1(f.h * .07) + '" fill="url(#' + id + 'u)"/>' : "") +
+      '<defs><radialGradient id="' + id + 'o"><stop offset="0" stop-opacity=".46"/><stop offset=".3" stop-opacity=".3"/>' +
+      '<stop offset=".65" stop-opacity=".1"/><stop offset="1" stop-opacity="0"/></radialGradient></defs>' +
+      '<ellipse cx="0" cy="0" rx="' + n1(f.l * .5) + '" ry="' + n1(Math.max(14, f.h * .075)) + '" fill="url(#' + id + 'o)"/>' +
+      '<ellipse cx="0" cy="0" rx="' + n1(f.l * .3) + '" ry="' + n1(Math.max(4, f.h * .02)) + '" fill="url(#' + id + 'o)"/>';
+  }
+  function feuille(f, id) {
+    // la petite feuille blanche, devant lui, qu'il te tend : « à vérifier »
+    var w = 108, h = 140, x = f.l * .17 - w / 2, y = -h - 8, l = "";
+    [[.62, 30], [.72, 50], [.66, 70], [.4, 90]].forEach(function (r) {
+      l += '<rect x="' + n1(x + 16) + '" y="' + n1(y + r[1]) + '" width="' + n1((w - 32) * r[0] / .72) + '" height="7" rx="3.5" fill="#d3d3d9"/>';
+    });
+    return '<defs><filter id="' + id + 'f" x="-40%" y="-30%" width="180%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-opacity=".2"/></filter></defs>' +
+      '<g class="bm-feuille-g" transform="rotate(-6 ' + n1(x + w / 2) + " " + n1(y + h) + ')"><rect x="' + n1(x) + '" y="' + n1(y) + '" width="' + w + '" height="' + h + '" rx="9" fill="#fbfbfc" filter="url(#' + id + 'f)"/>' + l + "</g>";
+  }
+  function visage(f, id, o, Y, fixe) {
+    var v = o.yeux || "pilule", s = "", arcs = "", clips = "";
+    Y.c.forEach(function (c, i) {
+      var cote = i === 0 ? 1 : -1, k = Y.k, ry = OEIL.ry * k * (v === "grand" ? 1.2 : 1), haut = c[1] - ry - 10 * k;
+      clips += '<clipPath id="' + id + "p" + i + '"><rect class="bm-paupiere" x="' + n1(c[0] - 60 * k) + '" y="' + n1(haut) + '" width="' + n1(120 * k) + '" height="' + n1(ry * 2 + 20 * k) + '"/></clipPath>';
+      s += '<g class="bm-oeil bm-' + (i ? "d" : "g") + '" clip-path="url(#' + id + "p" + i + ')"><g class="bm-of">' + oeil(v, c[0], c[1], k, cote) + "</g></g>";
+      arcs += '<path d="' + arc(c[0], c[1], k) + '"/>';
+    });
+    if (fixe) return '<g class="bm-yeux">' + s.replace(/ clip-path="[^"]*"/g, "") + "</g>";
+    return "<defs>" + clips + "</defs>" +
+      '<g class="bm-regard"><g class="bm-plisse"><g class="bm-cligne">' + s + "</g></g>" +
+      '<g class="bm-arcs" fill="none" stroke-linecap="round"><g stroke="' + BLANC + '" stroke-width="' + n1(10 * Y.k) + '">' + arcs + "</g></g></g>";
+  }
+
+  /* ---------------------------------------------------------------- un SVG autonome (les fichiers de svg/) */
+  function svg(o) {
+    o = o || {};
+    var f = F[o.forme || "boule"], id = o.id || ("bm-" + (o.forme || "boule") + "-" + (o.finition || "lumiere") + (o.icone ? "-i" : "") + "-"), fin = o.finition || "lumiere";
+    var b = boite(f, o.icone), Y = placeYeux(f, o);
+    var titre = (o.nom || "Un agent IA de Bemyia") + (fin === "mat" ? " (finition mate)" : "");
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb(b) + '" width="' + Math.round(b.w) + '" height="' + Math.round(b.h) + '" role="img" aria-label="' + titre + '">' +
+      "<title>" + titre + "</title>" +
+      (o.icone ? "" : ombre(f, id, o.lueur)) +
+      "<defs>" + defsCorps(f, id, fin) + "</defs>" + corps(f, id) +
+      (fin === "mat" ? "" : '<g opacity="' + (o.lumiere || .5) + '">' + lumiere(f, id, o.fond === "sombre" ? "sombre" : "clair") + "</g>") +
+      visage(f, id, o, Y, true) +
+      "</svg>";
+  }
+
+  /* ---------------------------------------------------------------- le style (une fois par page) */
+  var CSS =
+    ".bm{position:relative;display:inline-block;vertical-align:bottom;flex:none;width:calc(var(--vbw)*var(--e,.4)*1px);height:calc(var(--vbh)*var(--e,.4)*1px);--doux:cubic-bezier(.32,.72,0,1)}" +
+    ".bm>svg,.bm-corps,.bm-souffle,.bm-souffle>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;display:block}" +
+    ".bm-corps{transition:transform .7s var(--doux)}" +
+    ".bm-ombre{transform-origin:var(--ox) var(--oy)}" +
+    ".bm.bm-vit .bm-souffle{animation:bm-souffle var(--souffle,4.6s) cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--decal,0s)}" +
+    "@keyframes bm-souffle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,.984)}}" +
+    "@keyframes bm-affaire{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,.99)}}" +
+    "@keyframes bm-dort{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,.975)}}" +
+    "@keyframes bm-tend{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6%)}}" +
+    /* la lumière dit l'état : très faible au repos (elle respire avec lui), plus présente au travail, un battement quand il
+       attend ton accord, un éclat quand c'est fini. --bm-fond-lum : 1 sur fond sombre, plus discrète sur fond clair. */
+    ".bm-lum{--l:.56;opacity:calc(var(--bm-fond-lum,.85)*var(--l));transition:opacity .9s var(--doux)}" +
+    /* --bm-clair : 1 (par défaut, le site est clair) = la lumière du fond clair, plus faible, en dégradé depuis le bord ; 0 = la lumière du fond sombre */
+    ".bm-lum-c{opacity:var(--bm-clair,1)}.bm-lum-s{opacity:calc(1 - var(--bm-clair,1))}" +
+    ".bm.bm-vit[data-etat=repos] .bm-lum{animation:bm-lum-souffle var(--souffle,4.6s) cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--decal,0s)}" +
+    "@keyframes bm-lum-souffle{0%,100%{opacity:calc(var(--bm-fond-lum,.85)*.46)}50%{opacity:calc(var(--bm-fond-lum,.85)*.66)}}" +
+    ".bm[data-etat=reflechit] .bm-lum{--l:.62}" +
+    ".bm.bm-vit[data-etat=reflechit] .bm-lum{animation:bm-lum-onde 2.6s ease-in-out infinite}" +
+    "@keyframes bm-lum-onde{0%,100%{opacity:calc(var(--bm-fond-lum,.85)*.5)}50%{opacity:calc(var(--bm-fond-lum,.85)*.78)}}" +
+    ".bm[data-etat=travaille] .bm-lum,.bm[data-etat=concentre] .bm-lum{--l:.85}" +
+    ".bm.bm-vit[data-etat=travaille] .bm-lum{animation:bm-lum-travail 1.3s ease-in-out infinite}" +
+    "@keyframes bm-lum-travail{0%,100%{opacity:calc(var(--bm-fond-lum,.85)*.74)}50%{opacity:calc(var(--bm-fond-lum,.85)*.95)}}" +
+    ".bm[data-etat=attend] .bm-lum{--l:.85}" +
+    ".bm.bm-vit[data-etat=attend] .bm-lum{animation:bm-lum-bat 1.7s ease-out infinite}" +
+    "@keyframes bm-lum-bat{0%,62%,100%{opacity:calc(var(--bm-fond-lum,.85)*.48)}12%{opacity:calc(var(--bm-fond-lum,.85)*1)}26%{opacity:calc(var(--bm-fond-lum,.85)*.6)}38%{opacity:calc(var(--bm-fond-lum,.85)*.88)}}" +
+    ".bm[data-etat=fini] .bm-lum,.bm[data-etat=content] .bm-lum{--l:.66}" +
+    ".bm[data-etat=surpris] .bm-lum{--l:.8}" +
+    ".bm[data-etat=endormi] .bm-lum{--l:.22}" +
+    ".bm-regard{transition:transform .5s var(--doux)}" +
+    ".bm-plisse,.bm-cligne,.bm-of{transform-box:fill-box;transform-origin:50% 55%;transition:transform .35s var(--doux)}" +
+    ".bm-paupiere{transition:transform .6s var(--doux)}" +
+    ".bm-arcs{opacity:0;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.3);transition:opacity .15s,transform .3s var(--doux)}" +
+    ".bm-cligne{transition:none}" +
+    ".bm-feuille{opacity:0;transform:translateY(5%) scale(.94);transform-origin:var(--ox) var(--oy);transition:opacity .35s,transform .6s var(--doux)}" +
+    /* les états */
+    ".bm[data-etat=travaille] .bm-corps{transform:rotate(-4deg)}" +
+    ".bm.bm-vit[data-etat=travaille] .bm-souffle{animation-name:bm-affaire;animation-duration:1.3s}" +
+    ".bm[data-etat=travaille] .bm-plisse{transform:scaleY(.56)}" +
+    ".bm[data-etat=concentre] .bm-plisse{transform:scaleY(.48) scaleX(1.04)}" +
+    ".bm[data-etat=concentre] .bm-corps{transform:rotate(-2deg)}" +
+    ".bm[data-etat=reflechit] .bm-corps{transform:rotate(1.5deg)}" +
+    ".bm[data-etat=attend] .bm-feuille{opacity:1;transform:none}" +
+    ".bm.bm-vit[data-etat=attend] .bm-feuille{animation:bm-tend 3.2s cubic-bezier(.45,0,.55,1) infinite .6s}" +
+    ".bm[data-etat=attend] .bm-of{transform:scale(1.04)}" +
+    ".bm[data-etat=fini] .bm-of,.bm[data-etat=content] .bm-of{transform:scaleY(.08);opacity:0;transition:transform .16s,opacity .1s .1s}" +
+    ".bm[data-etat=fini] .bm-arcs,.bm[data-etat=content] .bm-arcs{opacity:1;transform:none;transition:opacity .12s .12s,transform .4s var(--doux) .12s}" +
+    ".bm[data-etat=surpris] .bm-of{transform:scale(1.2,1.13)}" +
+    ".bm[data-etat=endormi] .bm-paupiere{transform:translateY(var(--paupiere))}" +
+    ".bm.bm-vit[data-etat=endormi] .bm-souffle{animation-name:bm-dort;animation-duration:6.4s}" +
+    ".bm[data-etat=curieux] .bm-d .bm-of{transform:scale(1.22)}" +
+    ".bm[data-etat=curieux] .bm-g .bm-of{transform:scale(.92)}" +
+    ".bm[data-etat=curieux] .bm-corps{transform:rotate(4deg)}" +
+    ".bm.bm-pause *{animation-play-state:paused!important}" +
+    "@media (prefers-reduced-motion:reduce){.bm *{animation:none!important;transition:none!important}}";
+
+  function style() {
+    if (!doc || doc.getElementById("bm-style")) return;
+    var s = doc.createElement("style"); s.id = "bm-style"; s.textContent = CSS; doc.head.appendChild(s);
+  }
+
+  /* ---------------------------------------------------------------- un agent vivant */
+  var vivants = [], souris = { x: -1, y: -1, t: 0 };
+  var ALEA = function (a, b) { return a + Math.random() * (b - a); };
+
+  function creer(o) {
+    style();
+    o = o || {};
+    var forme = o.forme || "boule", f = F[forme], id = "bm" + (++uid) + "-", fin = o.finition || "lumiere";
+    var b = boite(f, o.icone), Y = placeYeux(f, o), V = vb(b);
+    var ox = n1(-b.x / b.w * 100) + "%", oy = n1(-b.y / b.h * 100) + "%";
+    var el = doc.createElement("span");
+    el.className = "bm";
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", o.nom || "Un agent IA");
+    el.dataset.forme = forme; el.dataset.fin = fin; el.dataset.etat = o.etat || "repos";
+    el.style.setProperty("--vbw", n1(b.w)); el.style.setProperty("--vbh", n1(b.h));
+    el.style.setProperty("--ox", ox); el.style.setProperty("--oy", oy);
+    el.style.setProperty("--paupiere", n1(OEIL.ry * Y.k * (o.yeux === "grand" ? 1.2 : 1) * 1.02) + "px");
+    if (o.echelle) el.style.setProperty("--e", o.echelle);
+    else if (o.taille) el.style.setProperty("--e", n1(o.taille / Math.max(b.w, b.h) * 1000) / 1000);
+    el.style.setProperty("--souffle", n1(ALEA(4.2, 5.4)) + "s");
+    el.style.setProperty("--decal", n1(-ALEA(0, 5)) + "s");
+    el.innerHTML = (o.ombre === false || o.icone ? "" : '<svg class="bm-ombre" viewBox="' + V + '" aria-hidden="true">' + ombre(f, id, o.lueur) + "</svg>") +
+      '<span class="bm-corps" style="transform-origin:' + ox + " " + oy + '"><span class="bm-souffle" style="transform-origin:' + ox + " " + oy + '">' +
+      '<svg class="bm-matiere" viewBox="' + V + '" aria-hidden="true"><defs>' + defsCorps(f, id, fin) + "</defs>" + corps(f, id) + "</svg>" +
+      (fin === "mat" ? "" : '<svg class="bm-lum" viewBox="' + V + '" aria-hidden="true">' + lumiere(f, id) + "</svg>") +
+      '<svg class="bm-visage" viewBox="' + V + '" aria-hidden="true">' + visage(f, id, o, Y) + "</svg>" +
+      "</span></span>" +
+      (o.icone || o.feuille === false ? "" : '<svg class="bm-feuille" viewBox="' + V + '" aria-hidden="true">' + feuille(f, id) + "</svg>");
+
+    var a = {
+      el: el, forme: forme, f: f, Y: Y, o: o, visible: true,
+      corps: el.querySelector(".bm-corps"), regardEl: el.querySelector(".bm-regard"), cligneEl: el.querySelector(".bm-cligne"),
+      plisseEl: el.querySelector(".bm-plisse"), ombreEl: el.querySelector(".bm-ombre"),
+      tCligne: now() + ALEA(800, 5000), tRegard: now() + ALEA(600, 3000), tSaut: 0, tHoche: 0, tiens: 0, pas: 0
+    };
+    a.etat = function (e) { changer(a, e); return a; };
+    a.regarder = function (x, y, ms) { a.tiens = now() + (ms || 1200); poserRegard(a, x, y); return a; };
+    a.cligner = function () { cligner(a); return a; };
+    a.sauter = function () { sauter(a); return a; };
+    a.retirer = function () { retirer(a); if (a.el.parentNode) a.el.parentNode.removeChild(a.el); };
+    if (!calme) el.classList.add("bm-vit");
+    vivants.push(a);
+    observer(a);
+    changer(a, el.dataset.etat, true);
+    return a;
+  }
+
+  function now() { return W.performance ? W.performance.now() : Date.now(); }
+
+  function poserRegard(a, x, y) {
+    a.gx = x; a.gy = y;
+    a.regardEl.style.transform = "translate(" + n1(x) + "px," + n1(y) + "px)";
+  }
+  // le regard propre à chaque état ; m = le milieu des deux yeux (sur la référence, un peu à droite du milieu du corps)
+  function regardDe(a, e, i) {
+    var m = a.Y.mil;
+    switch (e) {
+      case "reflechit": return i % 2 ? [-m - 20, -20] : [-m + 4, -24];
+      case "travaille": return [(i % 2 ? -1 : 1) * 12 - m * .3, 9];
+      case "attend": return [-m * .85, 0];
+      case "fini": case "content": return [-m * .5, -4];
+      case "concentre": return [-m * .4 + (i % 2 ? -3 : 3), 7];
+      case "surpris": return [-m * .7, -8];
+      case "endormi": return [-m * .5, 9];
+      case "curieux": return [8, -5];
+      case "cherche": return [(i % 2 ? -1 : 1) * 26 - m * .3, 2];
+      case "daccord": return [-m * .7, 0];
+      default:
+        return Math.random() < .45 ? [-m * .4, 0] : [ALEA(-18, 14) - m * .2, ALEA(-8, 6)];
+    }
+  }
+  function delaiRegard(e) {
+    return { reflechit: [1700, 3000], travaille: [800, 1300], cherche: [1300, 2100], concentre: [2500, 4500] }[e] || [2200, 5600];
+  }
+
+  function changer(a, e, premier) {
+    var avant = a.el.dataset.etat;
+    a.el.dataset.etat = e;
+    a.pas = 0;
+    var r = regardDe(a, e, 0);
+    poserRegard(a, r[0], r[1]);
+    var d = delaiRegard(e);
+    a.tRegard = now() + ALEA(d[0], d[1]);
+    if (calme) return;
+    if (e === "fini" && (!premier || a.o.boucle)) { sauter(a); a.tSaut = now() + ALEA(3600, 4600); }
+    if (e === "surpris" && avant !== "surpris") sursaut(a);
+    if (e === "daccord") { a.tHoche = now() + 250; }
+  }
+
+  function cligner(a, double) {
+    if (calme || !a.cligneEl.animate) return;
+    var e = a.el.dataset.etat;
+    if (e === "fini" || e === "content") return;
+    var bas = e === "endormi" ? .9 : .07;
+    a.cligneEl.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(" + bas + ")", offset: .45 }, { transform: "scaleY(1)" }],
+      { duration: e === "endormi" ? 700 : 170, easing: "ease-in-out", iterations: double ? 2 : 1 });
+  }
+  function sauter(a) {
+    if (calme || !a.corps.animate) return;
+    var dou = "cubic-bezier(.33,0,.2,1)";
+    a.corps.animate([
+      { transform: "translateY(0) scale(1,1)" },
+      { transform: "translateY(0) scale(1.06,.93)", offset: .14, easing: "cubic-bezier(.3,.7,.4,1)" },
+      { transform: "translateY(-15%) scale(.97,1.04)", offset: .42, easing: "cubic-bezier(.5,0,.75,.4)" },
+      { transform: "translateY(0) scale(1.07,.92)", offset: .64, easing: dou },
+      { transform: "translateY(0) scale(.985,1.015)", offset: .8, easing: dou },
+      { transform: "translateY(0) scale(1,1)" }], { duration: 980 });
+    var lum = a.el.querySelector(".bm-lum");
+    if (lum) {
+      var fl = parseFloat(W.getComputedStyle(a.el).getPropertyValue("--bm-fond-lum")) || .85;
+      lum.animate([{ opacity: fl * .5 }, { opacity: fl, offset: .5 }, { opacity: fl * .66 }], { duration: 1400, easing: "ease-out" });
+    }
+    if (a.ombreEl) a.ombreEl.animate([
+      { transform: "scale(1)", opacity: 1 }, { transform: "scale(1.04)", opacity: 1, offset: .14 },
+      { transform: "scale(.7)", opacity: .45, offset: .42 }, { transform: "scale(1.05)", opacity: 1, offset: .64 },
+      { transform: "scale(1)", opacity: 1 }], { duration: 980 });
+  }
+  function sursaut(a) {
+    if (calme || !a.corps.animate) return;
+    a.corps.animate([{ transform: "translateY(0) scale(1,1)" }, { transform: "translateY(-4%) scale(.97,1.035)", offset: .3 },
+      { transform: "translateY(0) scale(1.02,.985)", offset: .7 }, { transform: "translateY(0) scale(1,1)" }],
+      { duration: 520, easing: "cubic-bezier(.3,.7,.4,1)" });
+  }
+  function hocher(a) {
+    if (calme || !a.plisseEl.animate) return;
+    var k = [{ transform: "translateY(0)" }, { transform: "translateY(11px)", offset: .22 }, { transform: "translateY(0)", offset: .45 },
+      { transform: "translateY(9px)", offset: .68 }, { transform: "translateY(0)" }];
+    a.plisseEl.animate(k, { duration: 1100, easing: "cubic-bezier(.45,0,.55,1)" });
+    a.corps.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.01,.975)", offset: .22 }, { transform: "scale(1,1)", offset: .45 },
+      { transform: "scale(1.008,.98)", offset: .68 }, { transform: "scale(1,1)" }], { duration: 1100, easing: "cubic-bezier(.45,0,.55,1)" });
+  }
+
+  /* ---------------------------------------------------------------- l'horloge commune : clignements, regards, sauts */
+  function tic() {
+    var t = now();
+    var suit = t - souris.t < 1500;
+    for (var i = 0; i < vivants.length; i++) {
+      var a = vivants[i];
+      if (a.el.isConnected) a.vu = true;
+      else if (a.vu) { retirer(a); i--; continue; }   // retiré de la page : on l'oublie
+      if (!a.visible || !a.el.isConnected) continue;
+      var e = a.el.dataset.etat;
+      if (t > a.tCligne) {
+        cligner(a, Math.random() < .14);
+        a.tCligne = t + (e === "endormi" ? ALEA(5000, 9000) : ALEA(2600, 7200));
+      }
+      if (suit && e === "repos" && a.o.suivre !== false && t > a.tiens) {
+        var r = a.el.getBoundingClientRect();
+        if (r.width > 24) {
+          var vx = souris.x - (r.left + r.width / 2), vy = souris.y - (r.top + r.height * .45), d = Math.max(1, Math.sqrt(vx * vx + vy * vy)), k = Math.min(1, d / 320);
+          poserRegard(a, vx / d * 16 * k - a.Y.mil * .4, vy / d * 9 * k);
+          a.tRegard = t + 1600;
+          continue;
+        }
+      }
+      if (t > a.tRegard && t > a.tiens) {
+        a.pas++;
+        var g = regardDe(a, e, a.pas);
+        poserRegard(a, g[0], g[1]);
+        var dl = delaiRegard(e);
+        a.tRegard = t + ALEA(dl[0], dl[1]);
+        // au repos, un regard de côté revient au milieu un peu plus tôt
+        if (e === "repos" && Math.abs(g[0] + a.Y.mil * .4) > 4) a.tRegard = t + ALEA(1200, 2600);
+      }
+      if (e === "fini" && a.o.boucle && t > a.tSaut) { sauter(a); a.tSaut = t + ALEA(3800, 4800); }
+      if (e === "daccord" && t > a.tHoche) { hocher(a); a.tHoche = t + ALEA(3000, 3800); }
+    }
+  }
+  function retirer(a) {
+    var i = vivants.indexOf(a);
+    if (i >= 0) vivants.splice(i, 1);
+    if (io) io.unobserve(a.el);
+  }
+  var io = null;
+  function observer(a) {
+    if (!W.IntersectionObserver) return;
+    if (!io) io = new W.IntersectionObserver(function (ent) {
+      ent.forEach(function (x) {
+        for (var i = 0; i < vivants.length; i++) if (vivants[i].el === x.target) {
+          var a = vivants[i], t = now();
+          // de retour à l'écran : un clignement, un regard et un saut reprogrammés au hasard (sinon tous clignent au même tic)
+          if (x.isIntersecting && !a.visible) { a.tCligne = t + ALEA(700, 5200); a.tRegard = t + ALEA(400, 2800); a.tSaut = t + ALEA(600, 2600); a.tHoche = t + ALEA(300, 1800); }
+          a.visible = x.isIntersecting;
+          x.target.classList.toggle("bm-pause", !x.isIntersecting);
+        }
+      });
+    }, { rootMargin: "80px" });
+    io.observe(a.el);
+  }
+  if (doc && !calme) {
+    W.setInterval(tic, 90);
+    W.addEventListener("pointermove", function (ev) { souris.x = ev.clientX; souris.y = ev.clientY; souris.t = now(); }, { passive: true });
+  }
+
+  W.BemyiaAgent = { creer: creer, svg: svg, boite: boite, formes: F, oeil: OEIL, calme: calme, vivants: vivants };
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* INTERNE. Copies « après » du site (15-site-avant-apres), 6/12/2026, refaites après la note 230. Rien n'est publié.
+   Les agents de Bemyia dans les sections du site : le composant de 14-agents-en-code (agent.js, formes.js ; finition
+   « lumiere »). Aucun câble n'est dessiné ici : les agents vivent, regardent, travaillent, sans être branchés.
+   Chargé après le script de la page. ?fixe ou « moins d'animations » : tout est en place, rien ne bouge (comme le site). */
+(() => {
+  const B = window.BemyiaAgent;
+  if (!B) return;
+  const calme = B.calme;
+  const attendre = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---- 1. chaque emplacement .ap-ag devient un agent vivant
+  document.querySelectorAll('.ap-ag').forEach(sp => {
+    const d = sp.dataset;
+    const a = B.creer({ forme: d.forme || 'boule', finition: 'lumiere', etat: d.etat || 'repos', taille: +d.taille || 40, icone: d.icone === '1',
+      nom: d.nom || 'Un agent IA', suivre: d.suivre !== 'non' && !sp.closest('.ap-coucou') });
+    sp.textContent = '';
+    sp.appendChild(a.el);
+    sp.agent = a;
+  });
+  const agentDe = el => el && (el.agent || (el.querySelector('.ap-ag') && el.querySelector('.ap-ag').agent));
+
+  // à l'écran : fn(vrai) à l'entrée, fn(faux) à la sortie
+  function suivreEcran(el, fn, marge = '0px') {
+    if (!el || !('IntersectionObserver' in window)) { if (el) fn(true); return; }
+    new IntersectionObserver(es => es.forEach(x => fn(x.isIntersecting)), { rootMargin: marge }).observe(el);
+  }
+  // un petit travail : l'agent s'y met, finit (son petit saut), puis revient au repos
+  async function travail(a, ms = 2200, apres = 'repos') {
+    if (!a || calme) return;
+    a.etat('travaille'); await attendre(ms);
+    a.etat('fini'); await attendre(1700);
+    a.etat(apres);
+  }
+  // le regard d'un agent vers un point de l'écran (comme quand il suit la souris), tenu ms
+  function regarderVers(a, x, y, ms = 1600) {
+    if (!a || calme) return;
+    const r = a.el.getBoundingClientRect(); if (!r.width) return;
+    const vx = x - (r.left + r.width / 2), vy = y - (r.top + r.height * .45), d = Math.max(1, Math.hypot(vx, vy)), k = Math.min(1, d / 320);
+    a.regarder(vx / d * 16 * k - a.Y.mil * .4, vy / d * 9 * k, ms);
+  }
+  const milieu = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+  // ---- 3. accueil, section 3 : les cases se cochent une à une, l'agent de chaque tâche s'y met puis finit.
+  //      Une case cochée le reste (le bug de la note 230 : une boucle décochait une tâche au hasard, puis la recochait).
+  //      L'activation se rejoue quand on revient sur le panneau, après en être sorti tout à fait : les cases sont remises à zéro
+  //      hors de l'écran, jamais sous les yeux. Une seule séquence à la fois (le numéro du tour arrête l'ancienne).
+  (() => {
+    const pan = document.querySelector('.ap-taches'); if (!pan) return;
+    const lis = [...pan.querySelectorAll('[data-ap-tache]')], ags = lis.map(agentDe), plus = [...pan.querySelectorAll('[data-ap-plus]')];
+    // le petit logiciel : le même logo que dans la grille de la section 2
+    pan.querySelectorAll('[data-logiciel]').forEach(sp => {
+      const src = document.querySelector(`.a2-tuile[aria-label="${sp.dataset.logiciel}"] .a2-marque`);
+      if (src) { const c = src.cloneNode(true); c.removeAttribute('class'); c.setAttribute('aria-hidden', 'true'); sp.appendChild(c); }
+    });
+    if (calme) { lis.concat(plus).forEach(li => li.classList.add('ap-fait')); return; }
+    let tour = 0, etat = 'pret';                                   // pret (cases vides) → joue → fait ; « pret » seulement hors de l'écran
+    const remettre = () => { tour++; etat = 'pret'; lis.forEach((li, i) => { li.classList.remove('ap-fait'); ags[i] && ags[i].etat('endormi'); }); plus.forEach(li => li.classList.remove('ap-fait')); };
+    remettre();
+    async function jouer(n) {
+      etat = 'joue';
+      await attendre(1000);
+      for (let i = 0; i < lis.length; i++) {
+        if (n !== tour) return;
+        const a = ags[i];
+        a && a.etat('travaille');
+        await attendre(1000); if (n !== tour) return;
+        lis[i].classList.add('ap-fait');
+        a && a.etat('fini');
+        setTimeout(() => n === tour && a && a.etat('repos'), 1700);
+        await attendre(500);
+      }
+      // puis les tâches derrière les têtes, dans le fondu, plus doucement (note 236 : « que les check continuent derrière »)
+      for (const li of plus) { await attendre(1100); if (n !== tour) return; li.classList.add('ap-fait'); }
+      etat = 'fait';
+      // ensuite, tant qu'on reste là : de temps en temps, l'agent d'une tâche la refait ; sa case reste cochée
+      for (;;) {
+        await attendre(5200 + Math.random() * 3800); if (n !== tour) return;
+        if (document.hidden) continue;
+        const a = ags[Math.floor(Math.random() * ags.length)]; if (!a) continue;
+        a.etat('travaille'); await attendre(1900); if (n !== tour) return;
+        a.etat('fini'); await attendre(1700); if (n !== tour) return;
+        a.etat('repos');
+      }
+    }
+    suivreEcran(pan, dedans => { if (dedans && etat === 'pret') jouer(tour); }, '0px 0px -15% 0px');   // entré d'un peu : on le voit partir
+    suivreEcran(pan, dedans => { if (!dedans && etat !== 'pret') remettre(); }, '0px');                // sorti tout à fait : remis à zéro
+  })();
+
+  // ---- 4. accueil, section 4 : un seul agent, caché derrière la puce ; de temps en temps il sort la tête en haut à droite, regarde à gauche
+  //      (le câble qui part), puis vers les prises, puis vous, et se recache (note 233 : « en mode coucou »). Dès que la souris revient sur la
+  //      section, il ressort (note 236), puis reprend son cycle. Au calme : la tête sortie, immobile.
+  (() => {
+    const c = document.querySelector('.ap-coucou'), sec = c && c.closest('[data-s4v2]'), a = agentDe(c);
+    if (!c || !sec || !a) return;
+    if (calme) { c.classList.add('ap-sort'); return; }
+    const m = a.Y.mil * .4;
+    let vu = false, lance = false, dehors = false, fin = 0, reveil = null;
+    async function sortir() {
+      if (dehors) return; dehors = true;
+      c.classList.add('ap-sort'); a.regarder(-15 - m, 2, 1700);
+      await attendre(1700); a.regarder(4 - m, 8, 1500);
+      await attendre(1500); a.cligner(); a.regarder(-m, 0, 1300);
+      await attendre(1300); c.classList.remove('ap-sort');
+      await attendre(750); dehors = false; fin = performance.now();
+    }
+    // la souris revient sur la section (ou bouge près de la puce) : il ressort aussitôt
+    sec.addEventListener('pointerenter', () => { if (vu && performance.now() - fin > 600) { sortir(); reveil && reveil(); } });
+    sec.addEventListener('pointermove', ev => {
+      if (!vu || dehors || performance.now() - fin < 2500) return;
+      const p = sec.querySelector('.s4v2-puce'); if (!p) return;
+      const r = p.getBoundingClientRect();
+      if (Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2)) < r.width * 1.6) { sortir(); reveil && reveil(); }
+    }, { passive: true });
+    suivreEcran(sec, async d => {
+      vu = d; if (!d || lance) return; lance = true;
+      await attendre(1400);
+      for (;;) {
+        if (!vu || document.hidden) { await attendre(1000); continue; }
+        await sortir();
+        // la pause du cycle : écourtée si la souris l'a déjà fait ressortir
+        await new Promise(r => { const t = setTimeout(r, 5200 + Math.random() * 4200); reveil = () => { clearTimeout(t); reveil = null; setTimeout(r, 6000); }; });
+        reveil = null;
+      }
+    });
+  })();
+
+  // ---- 6. accueil, « Pourquoi nous » : un petit saut quand la section arrive
+  (() => {
+    const s = document.querySelector('.ap-s6-ag'); const a = agentDe(s); if (!a || calme) return;
+    let joue = false;
+    suivreEcran(s, d => { if (d && !joue) { joue = true; setTimeout(() => a.sauter(), 900); } }, '0px 0px -20% 0px');
+  })();
+
+  // ---- « Le système », les métiers : au téléphone, quatre visibles, un fondu, puis « Voir plus » déplie le reste (note 236)
+  (() => {
+    const l = document.querySelector('.ap-doms-l'), bt = document.querySelector('.ap-voir-plus'); if (!l || !bt) return;
+    l.classList.add('ap-replie'); bt.hidden = false;
+    bt.addEventListener('click', () => { const o = l.classList.toggle('ap-ouvert'); bt.setAttribute('aria-expanded', String(o)); bt.textContent = o ? 'Voir moins' : 'Voir plus'; });
+  })();
+
+  // ---- « Le système », les trois façons de travailler avec eux (aucun câble, aucune barre : la grande mission lance ses agents,
+  //      qui apparaissent à côté du chef, travaillent, finissent, puis repartent)
+  (() => {
+    const bloc = document.querySelector('.ap-facons'); if (!bloc) return;
+    const conf = agentDe(bloc.querySelector('[data-facon=confiee] .ap-ag')), plan = agentDe(bloc.querySelector('[data-facon=planifiee] .ap-ag'));
+    const heure = bloc.querySelector('.ap-horloge'), mis = bloc.querySelector('[data-facon=mission]');
+    const chef = agentDe(mis && mis.querySelector('.ap-chef')), petits = mis ? [...mis.querySelectorAll('.ap-petit')] : [];
+    if (calme) { plan && plan.etat('repos'); return; }
+    mis && mis.classList.add('ap-mission-vit');                       // les petits agents attendent d'être lancés (invisibles)
+    let vu = false, lance = false;
+    suivreEcran(bloc, d => {
+      vu = d; if (!d || lance) return; lance = true;
+      // une tâche confiée : il s'y met, puis attend ton accord (sa petite feuille), puis c'est fini
+      (async () => { const a = conf; if (!a) return; for (;;) {
+        await attendre(1800); if (!vu) continue;
+        a.etat('travaille'); await attendre(2600); a.etat('attend'); await attendre(3000); a.etat('fini'); await attendre(1800); a.etat('repos');
+      } })();
+      // une tâche planifiée : il dort ; à l'heure, l'horloge tourne, il se réveille, travaille, finit, se rendort
+      (async () => { const a = plan; if (!a) return; for (;;) {
+        await attendre(3400); if (!vu) continue;
+        heure && heure.classList.add('ap-sonne'); await attendre(900); a.etat('travaille');
+        await attendre(2600); a.etat('fini'); await attendre(1800); a.etat('endormi'); heure && heure.classList.remove('ap-sonne');
+      } })();
+      // une grande mission : le chef réfléchit, lance un agent puis l'autre, ils travaillent, finissent ; le chef a fini ; ils repartent
+      (async () => { const a = chef; if (!a) return; for (;;) {
+        await attendre(2000); if (!vu) continue;
+        a.etat('reflechit'); await attendre(1500);
+        a.etat('concentre');
+        for (const p of petits) { p.classList.add('ap-lance'); await attendre(520); p.agent && p.agent.etat('travaille'); await attendre(200); }
+        await attendre(2600);
+        for (const p of petits) { p.agent && p.agent.etat('fini'); await attendre(220); }
+        await attendre(700); a.etat('fini'); await attendre(1900);
+        petits.forEach(p => { p.classList.remove('ap-lance'); });
+        await attendre(500);
+        a.etat('repos'); petits.forEach(p => p.agent && p.agent.etat('repos'));
+      } })();
+    });
+  })();
+
+  // ---- « Le système », les quatre temps (validés tels quels) : le même agent dans chaque carte, à chaque moment : il lit la mémoire,
+  //      reçoit la tâche, travaille, puis rend le travail à valider (sa petite feuille) ; quand la fiche du site arrive dans une carte,
+  //      son agent s'anime
+  (() => {
+    const sec = document.querySelector('[data-syc]'); if (!sec) return;
+    const T = [...sec.querySelectorAll('[data-syc-t]')];
+    const ETATS = ['reflechit', 'surpris', 'travaille', 'attend'];       // (« curieux », un œil plus grand, ressemblait à un défaut à 50 px)
+    const poser = (t, k, ici) => { const a = agentDe(t.querySelector('.ap-syc-ag')); if (a) a.etat(ici ? ETATS[k] : (k === 3 && t.classList.contains('syc-on') && !calme ? 'fini' : 'repos')); };
+    if (calme) { sec.classList.add('ap-syc-tous'); T.forEach((t, k) => { const a = agentDe(t.querySelector('.ap-syc-ag')); a && a.etat(ETATS[k] === 'surpris' ? 'reflechit' : ETATS[k]); }); return; }
+    T.forEach((t, k) => {
+      poser(t, k, t.classList.contains('syc-ici'));
+      new MutationObserver(() => {
+        const ici = t.classList.contains('syc-ici');
+        if (ici === (t.dataset.apIci === '1')) return;
+        t.dataset.apIci = ici ? '1' : '';
+        const a = agentDe(t.querySelector('.ap-syc-ag')); if (!a) return;
+        if (ici) a.etat(ETATS[k]);
+        else if (k === 3) { a.etat('fini'); setTimeout(() => t.dataset.apIci !== '1' && a.etat('repos'), 1600); }
+        else a.etat('repos');
+      }).observe(t, { attributes: true, attributeFilter: ['class'] });
+    });
+  })();
+})();
+
 /* --- « Une question ? » (groupe C) : le chatbot. Il répond avec sa base (sections/assistant_base.py) et les questions de la page ; la réponse
        s'écrit après trois points d'attente (note 161) ; quand il ne sait pas, il le dit, propose le rendez-vous et l'adresse de contact. Il s'ouvre par son bouton, par le champ « Votre question » de la section 8 (événement « bemyia:chat »),
        et par les liens « Une question ? ».
