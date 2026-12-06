@@ -150,8 +150,8 @@ a.sr:focus-visible { position: fixed; z-index: 1000; left: 16px; top: 16px; widt
 .ap-taches .ap-ag { flex: none; width: 40px; }   
 .a3 { --ap-plus: 192px; }   
 .a3-panneau.ap-taches { padding-bottom: 12px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ap-plus) - 12px), rgba(0, 0, 0, .55) calc(100% - var(--ap-plus) + 34px), rgba(0, 0, 0, .14) calc(100% - var(--ap-plus) * .42), transparent calc(100% - var(--ap-plus) * .12));
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ap-plus) - 12px), rgba(0, 0, 0, .55) calc(100% - var(--ap-plus) + 34px), rgba(0, 0, 0, .14) calc(100% - var(--ap-plus) * .42), transparent calc(100% - var(--ap-plus) * .12)); }
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ap-plus) - 12px), rgba(0, 0, 0, .5) calc(100% - var(--ap-plus) * .875 - 12px), rgba(0, 0, 0, .035) calc(100% - var(--ap-plus) * .75 - 12px), transparent calc(100% - var(--ap-plus) * .6 - 12px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ap-plus) - 12px), rgba(0, 0, 0, .5) calc(100% - var(--ap-plus) * .875 - 12px), rgba(0, 0, 0, .035) calc(100% - var(--ap-plus) * .75 - 12px), transparent calc(100% - var(--ap-plus) * .6 - 12px)); }
 .a3 .ap-taches + .a3-bas { margin-top: calc(-1 * var(--ap-plus) + 40px); }   
 .ap-plus-li .a3-mot-li { font-weight: 500; color: #48484d; }
 @media (max-width: 599px) { .ap-taches .a3-mot-li { font-size: 13px; } .ap-taches li { gap: 8px; } .a3 { --ap-plus: 176px; } }

@@ -645,23 +645,23 @@ window.BEMYIA_FORMES = {
     });
     if (calme) { lis.concat(plus).forEach(li => li.classList.add('ap-fait')); return; }
     let tour = 0, etat = 'pret';                                   // pret (cases vides) → joue → fait ; « pret » seulement hors de l'écran
-    const remettre = () => { tour++; etat = 'pret'; lis.forEach((li, i) => { li.classList.remove('ap-fait'); ags[i] && ags[i].etat('endormi'); }); plus.forEach(li => li.classList.remove('ap-fait')); };
+    const agsPlus = plus.map(agentDe);
+    const remettre = () => { tour++; etat = 'pret'; lis.concat(plus).forEach(li => li.classList.remove('ap-fait')); ags.concat(agsPlus).forEach(a => a && a.etat('endormi')); };
     remettre();
     async function jouer(n) {
       etat = 'joue';
-      await attendre(1000);
-      for (let i = 0; i < lis.length; i++) {
+      await attendre(600);
+      // note 239 : plus vite (environ 0,9 s par tâche, contre 1,5 s), toujours lisible ; puis les tâches derrière les têtes, dans le fondu
+      const toutes = lis.map((li, i) => [li, ags[i], 650, 280]).concat(plus.map((li, i) => [li, agsPlus[i], 450, 150]));
+      for (const [li, a, travail_, pause] of toutes) {
         if (n !== tour) return;
-        const a = ags[i];
         a && a.etat('travaille');
-        await attendre(1000); if (n !== tour) return;
-        lis[i].classList.add('ap-fait');
+        await attendre(travail_); if (n !== tour) return;
+        li.classList.add('ap-fait');
         a && a.etat('fini');
-        setTimeout(() => n === tour && a && a.etat('repos'), 1700);
-        await attendre(500);
+        setTimeout(() => n === tour && a && a.etat('repos'), 1500);
+        await attendre(pause);
       }
-      // puis les tâches derrière les têtes, dans le fondu, plus doucement (note 236 : « que les check continuent derrière »)
-      for (const li of plus) { await attendre(1100); if (n !== tour) return; li.classList.add('ap-fait'); }
       etat = 'fait';
       // ensuite, tant qu'on reste là : de temps en temps, l'agent d'une tâche la refait ; sa case reste cochée
       for (;;) {
