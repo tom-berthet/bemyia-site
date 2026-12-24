@@ -1,0 +1,6 @@
+(function(){"use strict";var tous=function(s,r){return[].slice.call(r.querySelectorAll(s));},un=function(s,r){return r.querySelector(s);};function pas(c,n,ms,f,attente){var t,fait=0,la=false,court=false;function suite(d){clearTimeout(t);t=setTimeout(function(){if(!la || N.calme()){court=false;return;}f(fait++);if(fait < n)suite(ms);else court=false;},d);}
+function jouer(d){if(court || N.calme())return;fait=0;court=true;suite(d);}
+var vu=false;N.vie(c,function(){la=true;if(fait < n && !court){vu=court=true;suite(fait?ms:attente || 700);}},function(){la=false;});c.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse" && vu)jouer(120);});}
+var G={};G.une=function(c){N.vie(c,function(){c.classList.add("n-be-la");});};G.ronde=function(c){var r=un(".n-be-roue",c),k=0;pas(c,7,1700,function(){r.style.setProperty("--n-be-tour",++k);},1300);};G.pile=function(c){var P=un(".n-be-pile",c),L=tous("p",P);pas(c,4,1700,function(){L.forEach(function(e){e.dataset.r=(+e.dataset.r + 1)% 4;});P.classList.remove("n-be-recoit");void P.offsetWidth;P.classList.add("n-be-recoit");},1500);};function monter(c){if(c.nBe)return;c.nBe=1;G[c.dataset.nBe](c);}
+function pret(){tous("[data-n-be]",document).forEach(monter);}
+if(document.readyState !=="loading")pret();else document.addEventListener("DOMContentLoaded",pret);})();

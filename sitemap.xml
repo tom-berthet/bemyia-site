@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://bemyia.fr/</loc></url>
-  <url><loc>https://bemyia.fr/le-systeme</loc></url>
-  <url><loc>https://bemyia.fr/accompagnement</loc></url>
-  <url><loc>https://bemyia.fr/a-propos</loc></url>
-  <url><loc>https://bemyia.fr/rendez-vous</loc></url>
-  <url><loc>https://bemyia.fr/mentions-legales</loc></url>
-  <url><loc>https://bemyia.fr/vos-donnees</loc></url>
+  <url><loc>https://bemyia.fr/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/technologie</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/offre</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/ressources</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/ressources/temps-rendu</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/ressources/bien-confier-une-tache</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/ressources/ce-que-disent-les-etudes</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/ressources/pourquoi-l-ia-oublie</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/ressources/par-ou-commencer</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/ressources/les-mots-de-l-ia</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/ressources/choisir-une-ia</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/a-propos</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/questions</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/rendez-vous</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/vos-donnees</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bemyia.fr/mentions-legales</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>

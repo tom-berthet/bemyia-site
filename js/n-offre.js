@@ -1,0 +1,7 @@
+(function(){"use strict";var N=window.N;if(!N)return;var souris=matchMedia("(hover: hover) and (pointer: fine)");function carte(c){if(c.nOf)return;c.nOf=1;var but={x:0,y:0,l:1},ici={x:0,y:0,l:1},court=false;N.vie(c,function(){c.classList.add("n-of-la");});function poser(){c.style.setProperty("--ry",(ici.x * 11).toFixed(2)+ "deg");c.style.setProperty("--rx",(ici.y * -8).toFixed(2)+ "deg");c.style.setProperty("--lum",ici.l.toFixed(3));}
+function image(){var reste=0;["x","y","l"].forEach(function(k){ici[k]+=(but[k]- ici[k])* .085;reste +=Math.abs(but[k]- ici[k]);});if(reste < .004){ici={x:but.x,y:but.y,l:but.l};court=false;poser();if(!but.x && !but.y)c.classList.remove("n-of-suit");return;}
+poser();requestAnimationFrame(image);}
+function aller(x,y,l){if(N.calme()|| !c.classList.contains("n-of-la"))return;but={x:x,y:y,l:l};c.classList.add("n-of-suit");if(!court){court=true;requestAnimationFrame(image);}}
+c.addEventListener("pointermove",function(e){if(!souris.matches || e.pointerType==="touch")return;var q=c.getBoundingClientRect(),x=(e.clientX - q.left)/ q.width,y=(e.clientY - q.top)/ q.height;aller(x * 2 - 1,y * 2 - 1,x);});c.addEventListener("pointerleave",function(){aller(0,0,1);});}
+function pret(){[].forEach.call(document.querySelectorAll(".n-of-carte"),carte);}
+if(document.readyState !=="loading")pret();else document.addEventListener("DOMContentLoaded",pret);document.addEventListener("n:montre",pret);})();

@@ -1,0 +1,30 @@
+# Bemyia
+
+> Bemyia apporte aux entreprises une mémoire organisationnelle, une intelligence de travail et un environnement IA complet, pour que chacun travaille mieux et plus vite avec l'IA, sans devoir devenir expert.
+
+Contact : contact@bemyia.fr
+
+## Le site
+
+- [Accueil](https://bemyia.fr/) : Une mémoire organisationnelle et un environnement complet pour intégrer l'IA en entreprise. Chacun travaille mieux et plus vite, sans devoir devenir expert.
+- [Notre technologie](https://bemyia.fr/technologie) : La mémoire d'entreprise de Bemyia s'écrit et se met à jour toute seule. Chaque personne a son environnement IA, et changer d'IA ne vous fait rien perdre.
+- [Offre](https://bemyia.fr/offre) : Nous installons l'IA dans votre entreprise, nous l'adaptons à chaque métier, nous accompagnons vos équipes et nous la faisons évoluer. Vous n'avez rien à gérer.
+- [Ressources](https://bemyia.fr/ressources) : Des guides courts, un lexique et un simulateur pour comprendre l'IA en entreprise et bien s'en servir au travail, sans connaissance technique.
+- [À propos](https://bemyia.fr/a-propos) : Bemyia pose les bases du nouveau monde du travail, où chacun s'appuie sur le meilleur de l'IA. Pourquoi nous existons, ce que nous croyons et où nous allons.
+- [Questions fréquentes](https://bemyia.fr/questions) : Ce que fait Bemyia, comment ça se passe, où vont vos données et ce que l'IA change pour vos équipes. Des réponses courtes, sans jargon.
+- [Demander une démo](https://bemyia.fr/rendez-vous) : Parlons de ce que l'IA peut changer dans votre entreprise. Un échange d'une vingtaine de minutes, en visio, avec Tom Berthet. Vous n'avez rien à préparer.
+
+## Les guides et les outils
+
+- [Le simulateur de temps gagné](https://bemyia.fr/ressources/temps-rendu) : Dites combien vous êtes et voyez les heures que l'IA peut rendre à votre équipe chaque semaine, d'après une étude de la London School of Economics.
+- [Bien confier une tâche à l'IA](https://bemyia.fr/ressources/bien-confier-une-tache) : Que faut-il dire à l'IA pour obtenir un travail utilisable ? Six lignes suffisent, et le modèle est prêt à copier dans votre prochaine conversation.
+- [Ce que disent les études sur l'IA](https://bemyia.fr/ressources/ce-que-disent-les-etudes) : Temps gagné, qualité, limites : ce que mesurent les études sur l'IA au travail, avec leurs sources, et ce qui fait la différence entre deux entreprises.
+- [Pourquoi l'IA oublie votre entreprise](https://bemyia.fr/ressources/pourquoi-l-ia-oublie) : L'IA est brillante, et il faut tout lui réexpliquer à chaque conversation. Voici pourquoi, et ce qu'il faut à une vraie mémoire d'entreprise.
+- [Par où commencer avec l'IA](https://bemyia.fr/ressources/par-ou-commencer) : Cinq décisions simples, dans le bon ordre, pour intégrer l'IA dans votre entreprise avant même de choisir un outil. Et trois signes que vous êtes prêt.
+- [Les mots de l'IA](https://bemyia.fr/ressources/les-mots-de-l-ia) : Modèle, agent, contexte, prompt, connecteur : dix mots de l'intelligence artificielle expliqués simplement, pour suivre n'importe quelle conversation.
+- [Choisir une IA sans s'enfermer](https://bemyia.fr/ressources/choisir-une-ia) : La meilleure IA change souvent. Trois questions pour choisir la vôtre, ce qui vous enferme, et ce qui vous laisse libre d'en changer sans recommencer.
+
+## Vos données et le cadre légal
+
+- [Vos données](https://bemyia.fr/vos-donnees) : Vos données restent dans vos comptes et vous décidez qui y a accès. Elles ne sont ni vendues, ni prêtées, ni utilisées pour autre chose.
+- [Mentions légales](https://bemyia.fr/mentions-legales) : L'éditeur, l'hébergement et le contact du site bemyia.fr, édité par Tom Berthet, qui exerce sous le nom Bemyia.
