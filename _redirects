@@ -73,3 +73,6 @@
 /blog/ia-service-comptable.html /ressources 301
 /blog /ressources 301
 /blog/* /ressources 301
+/exemples /technologie 301
+/exemples/* /technologie 301
+/docs/* /a-propos 301

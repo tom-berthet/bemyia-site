@@ -19,10 +19,6 @@
   Cache-Control: public, max-age=604800
 /email/*
   Cache-Control: public, max-age=604800
-/docs/*
-  X-Robots-Tag: noindex
-/exemples/*
-  X-Robots-Tag: noindex
 https://:projet.pages.dev/*
   X-Robots-Tag: noindex
 https://:version.:projet.pages.dev/*

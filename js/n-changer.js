@@ -1,0 +1,4 @@
+(function(){"use strict";function monter(v){var B=[].slice.call(v.querySelectorAll(".n-cb-quai button")),L=[].slice.call(v.querySelectorAll(".n-cb-ia i")),k=0,seul=!N.calme();function aller(n){L.forEach(function(e,i){e.classList.toggle("n-avant",i===k && i !==n);e.classList.toggle("n-la",i===n);});B.forEach(function(e,i){e.setAttribute("aria-pressed",i===n);});k=n;}
+B.forEach(function(e,i){e.addEventListener("click",function(){seul=false;if(i !==k)aller(i);});});setInterval(function(){if(seul && v.classList.contains("n-en-vue")&& !document.hidden)aller((k + 1)% B.length);},2400);}
+function pret(){[].forEach.call(document.querySelectorAll("[data-n-changer]"),function(v){if(!v.nCh){v.nCh=1;monter(v);}});}
+if(document.readyState !=="loading")pret();else document.addEventListener("DOMContentLoaded",pret);})();
